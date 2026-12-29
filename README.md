@@ -13,6 +13,8 @@ Workspace projektu naukowo-wizualizacyjnego **Project Ocean**. Interaktywna wers
 
 [Wyniki analizy 105 nagrań](sperm-whale-coda-pipeline/#results-on-real-audio) · [Spektrogram z detekcjami](sperm-whale-coda-pipeline/docs/figures/spectrogram_comparison.png) · [Źródła nagrań](sperm-whale-coda-pipeline/data/README.md)
 
+[Porozmawiaj z kaszalotem](https://sszczepaniak.github.io/project-ocean/codalab/#porozmawiaj) — poznaj ustalenia badaczy, wystukaj rytm i znajdź podobne nagranie albo zadaj pytanie Mirze w fikcyjnej rozmowie.
+
 ### Uruchomienie CodaLab na macOS i Linuksie
 
 Zacznij w głównym katalogu repozytorium. Potrzebujesz Pythona 3.11 lub nowszego i programu `curl`. Skrypt pobierze osobno nagrania oraz dane referencyjne (około 27 MB). Nie musisz pobierać katalogu `repos/`.

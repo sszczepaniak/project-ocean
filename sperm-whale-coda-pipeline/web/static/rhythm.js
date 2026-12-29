@@ -56,14 +56,13 @@ export function score(reference, taps) {
     taps.at(-1) <= taps[0]
   )
     return 0;
-  const target = normalized(reference);
   return Math.round(
-    100 *
-      normalized(taps).reduce(
-        (sum, gap, i) => sum + Math.min(gap, target[i]),
-        0,
-      ),
+    100 * intervalOverlap(normalized(reference), normalized(taps)),
   );
+}
+
+function intervalOverlap(a, b) {
+  return a.reduce((sum, gap, i) => sum + Math.min(gap, b[i]), 0);
 }
 // Greedy chronological matching of two sorted lists with symmetric tolerance.
 export function matches(reference, marks, tolerance) {
@@ -82,4 +81,24 @@ export function matches(reference, marks, tolerance) {
     }
   }
   return hits;
+}
+
+// Rank using the full precision overlap. Only round for display.
+export function nearestTrains(library, taps) {
+  if (
+    taps.length < 3 ||
+    !taps.every((t, i) => Number.isFinite(t) && (!i || t > taps[i - 1]))
+  )
+    return [];
+  const wanted = normalized(taps);
+  return library
+    .flatMap((meta) =>
+      (meta.trains || [])
+        .filter((ts) => ts.length === taps.length)
+        .map((times) => {
+          const overlap = intervalOverlap(normalized(times), wanted);
+          return { meta, times, overlap };
+        }),
+    )
+    .sort((a, b) => b.overlap - a.overlap);
 }

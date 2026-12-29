@@ -92,6 +92,7 @@ def export_site(out):
         "app.js",
         "learn.js",
         "rhythm.js",
+        "talk.js",
         "learn.css",
         "style.css",
         "logo.svg",

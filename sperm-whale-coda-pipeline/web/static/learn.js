@@ -1,3 +1,4 @@
+import { showTalk } from "./talk.js";
 import { atlas, model, score, matches } from "./rhythm.js";
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
@@ -289,6 +290,7 @@ function home(d) {
  ${wave(d)}
  <div class="line caption"><span><i class="key"></i>Każda kropka to wykryte kliknięcie</span>${action("Wszystkie nagrania", "#posluchaj/" + m.id)}</div>
  </section>
+ <a class="talk-invite" href="#porozmawiaj">${icon("chat")}<span>Porozmawiaj z kaszalotem</span>${icon("arrow")}</a>
  <section class="meaning"><div><div class="eyebrow">Co tu słychać?</div><h2>${title}</h2><p>${body}</p>${action("Zobacz inne rytmy", "#atlas")}</div>
  <div class="aside"><h3>Czy wiemy, co to znaczy?</h3><p>Umiemy rozpoznać rytm i porównać go z innymi. Nie znamy tłumaczenia tej serii na ludzkie słowa.</p>${action("Jak kaszaloty wymieniają sygnały?", "#rozmowy")}</div></section>
  <a class="exercise" href="#nauka/3">${icon("tap")} Spróbuj wystukać 1+1+3 ${icon("arrow")}</a>
@@ -435,7 +437,7 @@ function conversation() {
  <div class="line"><div class="controls">${play()}${speed(1)}</div><span id="who">A → B → A → B</span></div>
  ${lines.map((ts, i) => `<div class="lane"><b>${voices[i]}</b>${track(ts, duration)}</div>`).join("")}
  <p>${real ? "To montaż dwóch osobnych nagrań z Dominiki (8.wav i 87.wav)." : "To model ze sztucznych impulsów z atlasu."} Kolejność i pauzy zostały ułożone na potrzeby ćwiczenia. A i B oznaczają ścieżki dźwięku. Nie znamy tożsamości zwierząt i nie wiemy, czy sobie odpowiadały.</p></div>
- ${science}${action("Porównaj wzorce w atlasie", "#atlas")}</div>`;
+ ${action("Porozmawiaj z kaszalotem", "#porozmawiaj")}${science}${action("Porównaj wzorce w atlasie", "#atlas")}</div>`;
       const btn = $("#play"),
         draw = $$(".lane").map((el) => animate(el, duration));
       $("#speed").onchange = changeRate;
@@ -662,11 +664,18 @@ async function route() {
   document.onkeydown = null;
   mode = "raw";
   const [tab, param] = location.hash.slice(1).split("/");
-  const page = ["posluchaj", "atlas", "rozmowy", "nauka"].includes(tab)
+  const page = [
+    "posluchaj",
+    "atlas",
+    "rozmowy",
+    "nauka",
+    "porozmawiaj",
+  ].includes(tab)
     ? tab
     : "odkrywaj";
   for (const a of $$("nav a")) {
-    if (a.hash === "#" + page) a.setAttribute("aria-current", "page");
+    if (a.hash === "#" + (page === "rozmowy" ? "porozmawiaj" : page))
+      a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
   document.body.classList.toggle("landing", page === "odkrywaj");
@@ -675,7 +684,20 @@ async function route() {
   const fallback = tour[0] || library[0]?.id;
   try {
     if (page !== "posluchaj") query = "";
-    if (page === "atlas") showAtlas();
+    if (page === "porozmawiaj") {
+      showTalk(param, {
+        stage,
+        library,
+        icon,
+        action,
+        track,
+        animate,
+        listen,
+        stop,
+        fileAudio,
+        impulses,
+      });
+    } else if (page === "atlas") showAtlas();
     else if (page === "rozmowy") {
       const render = await conversation();
       if (version !== request) return;

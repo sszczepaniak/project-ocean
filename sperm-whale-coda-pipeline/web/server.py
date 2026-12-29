@@ -81,6 +81,14 @@ LIBRARY = catalog()
 def summary(item):
     return dict(
         item[1],
+        trains=[
+            [
+                click["time_s"]
+                for click in item[2]
+                if click["segment_id"] == coda["segment_id"]
+            ]
+            for coda in item[4]
+        ],
         classified=any(
             r["family_hint"] not in ("unknown", "unsupported") for r in item[4]
         ),
@@ -309,6 +317,7 @@ class Handler(BaseHTTPRequestHandler):
                 "/learn.js",
                 "/ocean.png",
                 "/rhythm.js",
+                "/talk.js",
             ):
                 page = {
                     "/": "learn.html",

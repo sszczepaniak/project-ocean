@@ -22,7 +22,14 @@ def test_pages_entry_points():
             if url.startswith(("https://", "#")):
                 continue
             assert url.startswith("./") and (PAGES / url.split("#")[0]).exists(), url
-    for name in ("app.js", "learn.js", "rhythm.js", "style.css", "learn.css"):
+    for name in (
+        "app.js",
+        "learn.js",
+        "talk.js",
+        "rhythm.js",
+        "style.css",
+        "learn.css",
+    ):
         assert (PAGES / name).read_bytes() == (ROOT / "web/static" / name).read_bytes()
     for name in ("pca.json", "report.json"):
         assert json.loads((API / name).read_text())
@@ -40,6 +47,15 @@ def test_public_audio_and_spectra():
         key = row["id"]
         d = json.loads((API / "detail" / f"{key}.json").read_text())
         assert len(d["clicks"]) == row["clicks"]
+        assert len(row["trains"]) == len(d["codas"])
+        for times, coda in zip(row["trains"], d["codas"], strict=True):
+            assert times == [
+                c["time_s"]
+                for c in d["clicks"]
+                if c["segment_id"] == coda["segment_id"]
+            ]
+            assert len(times) == coda["n_clicks"]
+            assert times == sorted(set(times))
         with Image.open(API / "thumb" / f"{key}.png") as im:
             im.verify()
         for mode in ("raw", "filtered"):

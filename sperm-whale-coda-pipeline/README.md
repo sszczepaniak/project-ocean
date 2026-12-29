@@ -22,6 +22,14 @@ These are separate experiments. The audio study uses 105 real WAV files. The rhy
 
 To refresh the GitHub Pages export, install the package, download the dataset, then run `python scripts/build_pages.py` from this subdirectory. Commit the generated `../docs/codalab/` with the source changes. The main Observatory has a separate build script.
 
+### Talk to a sperm whale
+
+The Polish [Porozmawiaj](https://sszczepaniak.github.io/project-ocean/codalab/#porozmawiaj) section combines three activities.
+
+- **Fakty** pairs research questions and sources with recordings of two candidate five-click rhythms.
+- **Eksperyment** ranks detected sequences of the same click count by overlap of normalized inter-click intervals. It plays the user's timing with synthetic clicks and the closest recorded excerpt at half speed. The score measures timing similarity only. It cannot establish meaning or the identity of a caller.
+- **Wyobraźnia** is a fictional conversation with Mira, a 50-year-old sperm whale. The browser matches Polish keywords and suggested questions to prewritten scenes. The chat has no external model or message storage.
+
 ## CodaLab · local web viewer
 
 Run the Polish-language viewer from the source checkout after installation and data download. On macOS, double-click [CodaLab.command](CodaLab.command) with the project virtual environment in place. On any supported platform, run the following command and open [CodaLab](http://127.0.0.1:8787/).
