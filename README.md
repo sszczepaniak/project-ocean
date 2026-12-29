@@ -93,9 +93,11 @@ Po uruchomieniu otwórz w przeglądarce adres:
 http://127.0.0.1:8765
 ```
 
-*(Opcjonalnie)* Odświeżenie statycznej wersji pod GitHub Pages (`docs/`):
+*(Opcjonalnie)* Odświeżenie modeli **Random Forest + GroupKFold** oraz statycznej wersji pod GitHub Pages (`docs/`):
 
 ```bash
+python3 scripts/fetch_coastlines.py
+.venv/bin/python3 scripts/train_habitat_models.py
 python3 scripts/build_pages.py
 ```
 

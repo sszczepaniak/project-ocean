@@ -329,6 +329,8 @@ class OceanHandler(BaseHTTPRequestHandler):
             ctype = "text/css; charset=utf-8"
         elif norm.endswith(".html"):
             ctype = "text/html; charset=utf-8"
+        elif norm.endswith(".geojson") or norm.endswith(".json"):
+            ctype = "application/json; charset=utf-8"
         elif ctype is None:
             ctype = "application/octet-stream"
 
@@ -877,7 +879,9 @@ class OceanHandler(BaseHTTPRequestHandler):
                 return
             offset_s = parse_float_param(qs, "offset_s", 0.0)
             window_s = parse_float_param(qs, "window_s", 12.0)
-            res = bio_loader.get_wav_analysis(wav_id, offset_s=offset_s, window_s=window_s)
+            nfft_raw = parse_int_param(qs, "nfft", 256, 256, 1024)
+            nfft = nfft_raw if nfft_raw in (256, 512, 1024) else 256
+            res = bio_loader.get_wav_analysis(wav_id, offset_s=offset_s, window_s=window_s, nfft=nfft)
             if res is None:
                 self.send_json({"error": f"WAV recording not found: {wav_id}"}, status=404)
                 return

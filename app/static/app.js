@@ -203,6 +203,65 @@
     return new OceanGrid({ maxZoom: 18, attribution: "Offline Ocean Graticule" });
   }
 
+  let _coastPromise = null;
+  function loadCoastlinesGeoJson() {
+    if (!_coastPromise) {
+      _coastPromise = fetch("./data/coastlines.geojson")
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null);
+    }
+    return _coastPromise;
+  }
+
+  const GEO_LABELS = [
+    [42.9, 12.6, "Włochy"],
+    [43.2, 15.6, "Adriatyk"],
+    [38.3, 18.6, "M. Jońskie"],
+    [37.4, 14.2, "Sycylia"],
+    [-19.2, 46.7, "Madagaskar"],
+    [-9.42, 46.35, "Aldabra"],
+    [-22.36, 40.36, "Europa"],
+    [-12.82, 45.16, "Mayotte"],
+    [-21.12, 55.53, "Réunion"],
+    [-17.2, 35.4, "Mozambik"],
+    [36.3, -119.5, "Kalifornia"],
+    [30.2, -114.5, "Baja"],
+  ];
+
+  function addOfflineBasemap(map) {
+    createOfflineOceanGridLayer().addTo(map);
+    if (!map.getPane("coastPane")) {
+      const pane = map.createPane("coastPane");
+      pane.style.zIndex = "250";
+      pane.style.pointerEvents = "none";
+    }
+    loadCoastlinesGeoJson().then((geojson) => {
+      if (!geojson || !geojson.features) return;
+      L.geoJSON(geojson, {
+        pane: "coastPane",
+        interactive: false,
+        style: () => ({
+          color: "rgba(56, 189, 248, 0.55)",
+          weight: 1.1,
+          fillColor: "#142f48",
+          fillOpacity: 0.92,
+        }),
+      }).addTo(map);
+      GEO_LABELS.forEach(([lat, lon, text]) => {
+        L.marker([lat, lon], {
+          pane: "coastPane",
+          interactive: false,
+          icon: L.divIcon({
+            className: "coast-label",
+            html: text,
+            iconSize: [0, 0],
+            iconAnchor: [-4, 6],
+          }),
+        }).addTo(map);
+      });
+    });
+  }
+
   function initLeafletMap(key, elId, center, zoom) {
     if (state.maps[key]) return state.maps[key];
     const map = L.map(elId, {
@@ -211,7 +270,7 @@
       preferCanvas: true,
       attributionControl: true,
     });
-    createOfflineOceanGridLayer().addTo(map);
+    addOfflineBasemap(map);
     state.maps[key] = map;
     state.layers[key] = L.layerGroup().addTo(map);
     return map;
@@ -929,7 +988,7 @@
         .join("");
 
     renderMedStatsTable();
-    buildMlSimulator(stats.logistic_model);
+    buildMlSimulator(stats);
     await Promise.all([refreshMedMap(tracks), refreshMedOceanProfile()]);
   }
 
@@ -1150,6 +1209,9 @@
       .map((r) => {
         const absD = Math.abs(r.cohens_d || 0);
         const cls = absD >= 0.8 ? "badge-bad" : absD >= 0.4 ? "badge-warn" : "badge-ok";
+        const cp = r.cluster_p;
+        const cpCls = cp == null ? "" : cp < 0.05 ? "badge-ok" : "badge-warn";
+        const cpTxt = cp != null ? `<span class="badge-tag ${cpCls}" title="N=${r.n_turtles || 0} żółwi, t=${fmtNum(r.cluster_t, 2)}">${fmtP(cp)}</span>` : "—";
         return `<tr>
           <td style="font-family:inherit;color:#e6f1fb">${safeHtml(r.label)}</td>
           <td>${fmtNum(r.mean_a, 3)}</td>
@@ -1157,18 +1219,60 @@
           <td>${fmtNum(r.welch_t, 2)}</td>
           <td><span class="badge-tag ${cls}">${fmtNum(r.cohens_d, 3)}</span></td>
           <td>${fmtP(r.p_value)}</td>
+          <td>${cpTxt}</td>
         </tr>`;
       })
       .join("");
   }
 
-  function buildMlSimulator(model) {
-    if (!model) return;
-    $("ml-model-meta").textContent = `${model.model_type} · train=${fmtInt(model.train_rows)}, test=${fmtInt(model.test_rows)} · Accuracy: ${(model.test_accuracy * 100).toFixed(1)}% · ROC-AUC: ${model.test_roc_auc.toFixed(4)}`;
+  function evalRandomForest(model, vals) {
+    const trees = model.trees || [];
+    if (!trees.length) return 0.5;
+    let sum = 0;
+    for (let ti = 0; ti < trees.length; ti++) {
+      const tr = trees[ti];
+      let node = 0;
+      while (tr.f[node] >= 0) {
+        node = vals[tr.f[node]] <= tr.t[node] ? tr.l[node] : tr.r[node];
+      }
+      sum += tr.p[node];
+    }
+    return sum / trees.length;
+  }
+
+  function buildMlSimulator(stats) {
+    if (!stats) return;
+    const lrModel = stats.logistic_model;
+    const rfPres = stats.rf_presence_model;
+    const rfHab = stats.rf_habitat_model;
+    const baseModel = rfPres || lrModel;
+    if (!baseModel) return;
+
+    // Render CV comparison strip
+    const cvComp = stats.cv_comparison || {};
+    const paLr = cvComp.presence_vs_absence && cvComp.presence_vs_absence.logistic;
+    const paRf = cvComp.presence_vs_absence && cvComp.presence_vs_absence.random_forest;
+    const cpRf = cvComp.coastal_vs_pelagic && cvComp.coastal_vs_pelagic.random_forest;
+    const badges = [];
+    if (paLr) {
+      badges.push(`<div class="cv-badge warn"><span>LR Pres/Abs · Random 5-fold AUC</span><strong>${paLr.random_cv_auc.toFixed(3)}</strong><span>GroupKFold</span><strong>${paLr.group_cv_auc.toFixed(3)}</strong></div>`);
+    }
+    if (paRf) {
+      badges.push(`<div class="cv-badge warn"><span>RF Pres/Abs · Random 5-fold AUC</span><strong>${paRf.random_cv_auc.toFixed(3)}</strong><span>GroupKFold (LOTO)</span><strong>${paRf.group_cv_auc.toFixed(3)}</strong></div>`);
+    }
+    if (cpRf) {
+      badges.push(`<div class="cv-badge good"><span>RF Coastal/Pelagic · GroupKFold AUC</span><strong>${cpRf.group_cv_auc.toFixed(3)}</strong><span>Acc</span><strong>${(cpRf.group_cv_acc * 100).toFixed(1)}%</strong></div>`);
+    }
+    if ($("ml-cv-compare")) $("ml-cv-compare").innerHTML = badges.join("");
+
+    const modelSel = $("ml-model-select");
+    if (modelSel && !rfPres) {
+      modelSel.value = "logistic";
+    }
 
     const slidersEl = $("ml-sliders");
-    const feats = model.numeric_features || [];
-    const ranges = model.feature_ranges || {};
+    const feats = baseModel.numeric_features || [];
+    const ranges = baseModel.feature_ranges || {};
     let html = feats
       .map((f) => {
         const rg = ranges[f.key];
@@ -1194,6 +1298,7 @@
     slidersEl.innerHTML = html;
 
     const recalc = () => {
+      const mode = modelSel ? modelSel.value : "logistic";
       const vals = [];
       const labels = [];
       feats.forEach((f) => {
@@ -1207,15 +1312,36 @@
       vals.push(season === "spring" ? 1 : 0, season === "summer" ? 1 : 0, season === "autumn" ? 1 : 0);
       labels.push("Wiosna", "Lato", "Jesień");
 
-      let z = model.intercept;
-      const contribs = [];
-      for (let j = 0; j < model.weights.length; j++) {
-        const zs = (vals[j] - model.means[j]) / model.stds[j];
-        const c = model.weights[j] * zs;
-        z += c;
-        contribs.push(c);
+      let prob = 0.5;
+      let chartVals = [];
+      let chartColors = [];
+      let chartLabel = "";
+
+      if ((mode === "rf_presence" && rfPres) || (mode === "rf_habitat" && rfHab)) {
+        const m = mode === "rf_presence" ? rfPres : rfHab;
+        prob = evalRandomForest(m, vals);
+        chartVals = (m.feature_importances || []).map((x) => Number((x * 100).toFixed(2)));
+        chartColors = chartVals.map(() => (mode === "rf_habitat" ? "rgba(16,185,129,0.82)" : "rgba(34,211,238,0.82)"));
+        chartLabel = "Ważność cechy [%]";
+        $("ml-prob-label").textContent = `Szacowane P(${m.positive_label})`;
+        $("ml-contrib-title").textContent = "Globalna ważność cech (Random Forest Gini [%])";
+        $("ml-model-meta").textContent = `${m.model_type} · Random 5-fold AUC: ${m.cv.random_cv_auc.toFixed(3)} · Leave-One-Turtle-Out AUC: ${m.cv.group_cv_auc.toFixed(3)} (Acc ${(m.cv.group_cv_acc * 100).toFixed(1)}%)`;
+      } else if (lrModel) {
+        let z = lrModel.intercept;
+        for (let j = 0; j < lrModel.weights.length; j++) {
+          const zs = (vals[j] - lrModel.means[j]) / lrModel.stds[j];
+          const c = lrModel.weights[j] * zs;
+          z += c;
+          chartVals.push(Number(c.toFixed(4)));
+        }
+        prob = 1 / (1 + Math.exp(-z));
+        chartColors = chartVals.map((c) => (c >= 0 ? "rgba(16,185,129,0.8)" : "rgba(251,113,133,0.8)"));
+        chartLabel = "Wkład (w · z)";
+        $("ml-prob-label").textContent = "Szacowane P(Presence)";
+        $("ml-contrib-title").textContent = "Wkład poszczególnych cech (w · z-score)";
+        $("ml-model-meta").textContent = `${lrModel.model_type} · train=${fmtInt(lrModel.train_rows)}, test=${fmtInt(lrModel.test_rows)} · Accuracy: ${(lrModel.test_accuracy * 100).toFixed(1)}% · ROC-AUC: ${lrModel.test_roc_auc.toFixed(4)}`;
       }
-      const prob = 1 / (1 + Math.exp(-z));
+
       $("ml-prob-value").textContent = `${(prob * 100).toFixed(1)}%`;
       $("ml-prob-bar").style.width = `${(prob * 100).toFixed(1)}%`;
 
@@ -1225,9 +1351,9 @@
         data: {
           labels,
           datasets: [{
-            label: "Wkład (w · z)",
-            data: contribs.map((c) => Number(c.toFixed(4))),
-            backgroundColor: contribs.map((c) => (c >= 0 ? "rgba(16,185,129,0.8)" : "rgba(251,113,133,0.8)")),
+            label: chartLabel,
+            data: chartVals,
+            backgroundColor: chartColors,
             borderRadius: 4,
           }],
         },
@@ -1236,12 +1362,13 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
-          scales: { x: { title: { display: true, text: "Logit contribution" } } },
+          scales: { x: { title: { display: true, text: chartLabel } } },
         },
       });
     };
 
     slidersEl.querySelectorAll("input, select").forEach((el) => el.addEventListener("input", recalc));
+    if (modelSel) modelSel.addEventListener("change", recalc);
     recalc();
   }
 
@@ -1610,6 +1737,7 @@
     resolveAudioUrl,
     setStatus,
     createOfflineOceanGridLayer,
+    addOfflineBasemap,
     colorRamp,
     fmtInt,
     fmtNum,

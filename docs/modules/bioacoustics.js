@@ -116,13 +116,19 @@
 
     const offsetS = Math.max(0, Number($("bio-wav-offset").value) || 0);
     const windowS = Math.max(0.5, Math.min(30, Number($("bio-wav-window").value) || 12));
-    const q = `id=${encodeURIComponent(wavId)}&offset_s=${encodeURIComponent(offsetS)}&window_s=${encodeURIComponent(windowS)}`;
+    const nfft = Number($("bio-wav-nfft") ? $("bio-wav-nfft").value : 256) || 256;
+    const q = `id=${encodeURIComponent(wavId)}&offset_s=${encodeURIComponent(offsetS)}&window_s=${encodeURIComponent(windowS)}&nfft=${encodeURIComponent(nfft)}`;
     const analysis = await apiGet(`/api/bioacoustics/wav-analysis?${q}`);
     state.lastWavAnalysis = analysis;
 
+    const actualNfft = analysis.nfft || nfft;
+    const df = analysis.freq_res_hz != null ? ` (Δf=${fmtNum(analysis.freq_res_hz, 1)} Hz)` : "";
+    if ($("bio-spec-title")) {
+      $("bio-spec-title").textContent = `Spektrogram STFT (okno Hanna, NFFT=${actualNfft}${df}, dBFS względne — bez kalibracji hydrofonu)`;
+    }
     $("bio-wav-meta").textContent =
       `${analysis.name} · SR ${analysis.sample_rate_hz} Hz · ${analysis.channels} ch · ${fmtNum(analysis.duration_s, 2)}s · ` +
-      `okno [${fmtNum(analysis.window_start_s, 2)}s–${fmtNum(analysis.window_start_s + analysis.window_duration_s, 2)}s] · RMS ${fmtNum(analysis.rms_db, 1)} dB`;
+      `okno [${fmtNum(analysis.window_start_s, 2)}s–${fmtNum(analysis.window_start_s + analysis.window_duration_s, 2)}s] · NFFT=${actualNfft} · RMS ${fmtNum(analysis.rms_db, 1)} dBFS`;
 
     drawWaveform(analysis);
     drawSpectrogram(analysis);
@@ -287,6 +293,7 @@
       const tv = t0 + (k / 4) * (t1 - t0);
       ctx.fillText(`${tv.toFixed(1)}s`, Math.min(w - 40, tx), h - 6);
     }
+    ctx.fillText(`dBFS [${Math.round(minDb)}…${Math.round(maxDb)}]`, padL + 6, padT + 12);
   }
 
   async function loadDetections() {
@@ -422,7 +429,7 @@
   }
 
   function renderCalcofiMap(stations) {
-    const { $, createOfflineOceanGridLayer, colorRamp, safeHtml } = PO();
+    const { $, addOfflineBasemap, createOfflineOceanGridLayer, colorRamp, safeHtml } = PO();
     if (!state.calcofiMap) {
       const map = L.map("bio-calcofi-map", {
         center: [32.5, -120.0],
@@ -430,7 +437,8 @@
         preferCanvas: true,
         attributionControl: true,
       });
-      createOfflineOceanGridLayer().addTo(map);
+      if (addOfflineBasemap) addOfflineBasemap(map);
+      else createOfflineOceanGridLayer().addTo(map);
       state.calcofiMap = map;
       state.calcofiLayer = L.layerGroup().addTo(map);
     }
@@ -489,6 +497,9 @@
     });
     $("bio-wav-analyze-btn").addEventListener("click", () => safeRun(loadSelectedWav));
     $("bio-wav-window").addEventListener("change", () => safeRun(loadSelectedWav));
+    if ($("bio-wav-nfft")) {
+      $("bio-wav-nfft").addEventListener("change", () => safeRun(loadSelectedWav));
+    }
 
     $("bio-det-select").addEventListener("change", () => safeRun(loadDetections));
     $("bio-det-min-score").addEventListener("input", () => {

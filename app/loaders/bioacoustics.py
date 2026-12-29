@@ -20,41 +20,52 @@ BIO_DIR = os.path.join(REPOS_DIR, "02-bioacoustics-pam")
 _LOCK = threading.Lock()
 _CACHE = None
 
-# Precompute radix-2 FFT twiddle factors for NFFT=256
-_NFFT = 256
-_HANN_256 = [0.5 * (1.0 - math.cos(2.0 * math.pi * i / (_NFFT - 1))) for i in range(_NFFT)]
-_BITREV_256 = []
-for _i in range(_NFFT):
-    _rev = 0
-    _x = _i
-    for _ in range(8):
-        _rev = (_rev << 1) | (_x & 1)
-        _x >>= 1
-    _BITREV_256.append(_rev)
-
-_TWIDDLES_256 = {}
-_m = 2
-while _m <= _NFFT:
-    _half = _m // 2
-    _TWIDDLES_256[_m] = [cmath.exp(-2j * math.pi * k / _m) for k in range(_half)]
-    _m <<= 1
+# Cached radix-2 FFT tables keyed by NFFT (256, 512, 1024)
+_FFT_TABLES = {}
 
 
-def _fft_256_mag(real_buf):
-    """Pure-Python radix-2 Cooley-Tukey FFT returning 128 positive-frequency magnitudes."""
-    a = [complex(real_buf[_BITREV_256[i]], 0.0) for i in range(_NFFT)]
+def _get_fft_table(nfft):
+    tbl = _FFT_TABLES.get(nfft)
+    if tbl is not None:
+        return tbl
+    bits = int(round(math.log2(nfft)))
+    hann = [0.5 * (1.0 - math.cos(2.0 * math.pi * i / (nfft - 1))) for i in range(nfft)]
+    bitrev = []
+    for i in range(nfft):
+        rev = 0
+        x = i
+        for _ in range(bits):
+            rev = (rev << 1) | (x & 1)
+            x >>= 1
+        bitrev.append(rev)
+    twiddles = {}
     m = 2
-    while m <= _NFFT:
+    while m <= nfft:
         half = m // 2
-        tw = _TWIDDLES_256[m]
-        for start in range(0, _NFFT, m):
+        twiddles[m] = [cmath.exp(-2j * math.pi * k / m) for k in range(half)]
+        m <<= 1
+    tbl = (hann, bitrev, twiddles)
+    _FFT_TABLES[nfft] = tbl
+    return tbl
+
+
+def _fft_mag(real_buf, nfft=256):
+    """Pure-Python radix-2 Cooley-Tukey FFT returning nfft//2 positive-frequency magnitudes."""
+    _hann, bitrev, twiddles = _get_fft_table(nfft)
+    a = [complex(real_buf[bitrev[i]], 0.0) for i in range(nfft)]
+    m = 2
+    while m <= nfft:
+        half = m // 2
+        tw = twiddles[m]
+        for start in range(0, nfft, m):
             for k in range(half):
                 t = tw[k] * a[start + k + half]
                 u = a[start + k]
                 a[start + k] = u + t
                 a[start + k + half] = u - t
         m <<= 1
-    return [abs(a[k]) / (_NFFT * 0.5) for k in range(_NFFT // 2)]
+    scale = nfft * 0.5
+    return [abs(a[k]) / scale for k in range(nfft // 2)]
 
 
 def _slugify(text):
@@ -514,10 +525,14 @@ def get_wav_record(wav_id):
     return _get_data()["wav_by_id"].get(wav_id)
 
 
-def get_wav_analysis(wav_id, offset_s=0.0, window_s=12.0):
+def get_wav_analysis(wav_id, offset_s=0.0, window_s=12.0, nfft=256):
     rec = get_wav_record(wav_id)
     if rec is None:
         return None
+
+    if nfft not in (256, 512, 1024):
+        nfft = 256
+    hann_win, _br, _tw = _get_fft_table(nfft)
 
     sr = rec["sample_rate_hz"]
     ch = rec["channels"]
@@ -615,9 +630,9 @@ def get_wav_analysis(wav_id, offset_s=0.0, window_s=12.0):
             "rms": round(seg_rms, 4),
         })
 
-    # STFT spectrogram: nfft=256, Hann window, <= 80 time cols x 128 freq bins
-    n_cols = min(80, max(1, (n_samp - _NFFT) // (_NFFT // 2) + 1)) if n_samp >= _NFFT else 1
-    hop = max(1, (n_samp - _NFFT) // max(1, n_cols - 1)) if (n_samp > _NFFT and n_cols > 1) else _NFFT
+    # STFT spectrogram: nfft in {256, 512, 1024}, Hann window, <= 80 time cols x nfft/2 freq bins
+    n_cols = min(80, max(1, (n_samp - nfft) // (nfft // 2) + 1)) if n_samp >= nfft else 1
+    hop = max(1, (n_samp - nfft) // max(1, n_cols - 1)) if (n_samp > nfft and n_cols > 1) else nfft
 
     times_s = []
     db_matrix = []
@@ -626,14 +641,14 @@ def get_wav_analysis(wav_id, offset_s=0.0, window_s=12.0):
     first = True
 
     for col in range(n_cols):
-        start_idx = col * hop if n_samp >= _NFFT else 0
-        if start_idx + _NFFT > n_samp and n_samp >= _NFFT:
-            start_idx = n_samp - _NFFT
-        buf = [0.0] * _NFFT
-        avail = min(_NFFT, n_samp - start_idx)
+        start_idx = col * hop if n_samp >= nfft else 0
+        if start_idx + nfft > n_samp and n_samp >= nfft:
+            start_idx = n_samp - nfft
+        buf = [0.0] * nfft
+        avail = min(nfft, n_samp - start_idx)
         for j in range(avail):
-            buf[j] = (samples[start_idx + j] / 32768.0) * _HANN_256[j]
-        mags = _fft_256_mag(buf)
+            buf[j] = (samples[start_idx + j] / 32768.0) * hann_win[j]
+        mags = _fft_mag(buf, nfft)
         db_col = []
         for mag in mags:
             db = round(20.0 * math.log10(max(mag, 1e-6)), 2)
@@ -647,20 +662,25 @@ def get_wav_analysis(wav_id, offset_s=0.0, window_s=12.0):
                 if db > max_db:
                     max_db = db
             db_col.append(db)
-        center_sample = start_idx + min(_NFFT, avail) * 0.5
+        center_sample = start_idx + min(nfft, avail) * 0.5
         times_s.append(round(win_start_s + center_sample / eff_sr, 5))
         db_matrix.append(db_col)
 
-    freqs_hz = [round((k * eff_sr) / _NFFT, 2) for k in range(_NFFT // 2)]
+    freqs_hz = [round((k * eff_sr) / nfft, 2) for k in range(nfft // 2)]
+    freq_res_hz = round(eff_sr / float(nfft), 2)
 
     return {
         "id": rec["id"],
         "name": rec["name"],
         "sample_rate_hz": sr,
+        "effective_sample_rate_hz": round(eff_sr, 2),
         "channels": ch,
         "duration_s": dur_s,
         "window_start_s": win_start_s,
         "window_duration_s": round(actual_dur, 4),
+        "nfft": nfft,
+        "freq_res_hz": freq_res_hz,
+        "scale_unit": "dBFS (relative)",
         "rms_db": rms_db,
         "peak_amp": peak_amp,
         "waveform_bins": waveform_bins,

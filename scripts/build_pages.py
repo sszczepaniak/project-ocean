@@ -74,9 +74,11 @@ def copy_static_shell():
     with open(os.path.join(DOCS_DIR, ".nojekyll"), "w", encoding="utf-8") as fh:
         fh.write("")
 
-    for name in ("styles.css", "app.js", "modules", "vendor"):
+    for name in ("styles.css", "app.js", "modules", "vendor", "data"):
         src = os.path.join(APP_STATIC_DIR, name)
         dst = os.path.join(DOCS_DIR, name)
+        if not os.path.exists(src):
+            continue
         if os.path.isdir(src):
             shutil.copytree(src, dst)
         else:

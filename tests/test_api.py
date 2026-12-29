@@ -318,6 +318,34 @@ class TestProjectOceanAPI(unittest.TestCase):
         st_404, _, _ = self.get_json("/api/robotics/mesh?id=unknown_mesh_id")
         self.assertEqual(st_404, 404)
 
+    def test_reliability_upgrades_coastlines_nfft_and_rf(self):
+        # 1. Offline vector coastlines GeoJSON
+        st, _, geo = self.get_json("/data/coastlines.geojson")
+        self.assertEqual(st, 200)
+        self.assertEqual(geo.get("type"), "FeatureCollection")
+        self.assertGreater(len(geo.get("features", [])), 50)
+
+        # 2. Configurable NFFT on WAV analysis
+        st, _, wav = self.get_json(
+            "/api/bioacoustics/wav-analysis?id=triton_humpback&offset_s=1&window_s=6&nfft=512"
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(wav.get("nfft"), 512)
+        self.assertGreater(wav.get("freq_res_hz", 0), 0)
+        self.assertEqual(len(wav["spectrogram"]["freqs_hz"]), 256)
+
+        # 3. Random Forest GroupKFold models + cluster-robust stats
+        st, _, stats = self.get_json("/api/med/habitat-stats")
+        self.assertEqual(st, 200)
+        self.assertIn("rf_presence_model", stats)
+        self.assertIn("rf_habitat_model", stats)
+        self.assertIn("cv_comparison", stats)
+        self.assertEqual(len(stats["rf_presence_model"]["trees"]), 25)
+        self.assertEqual(len(stats["rf_habitat_model"]["trees"]), 25)
+        for row in stats.get("coastal_vs_pelagic", []):
+            self.assertIn("cluster_p", row)
+            self.assertIn("n_turtles", row)
+
 
 if __name__ == "__main__":
     unittest.main()

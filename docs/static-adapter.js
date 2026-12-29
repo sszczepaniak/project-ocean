@@ -304,8 +304,58 @@
 
     if (path === "/api/med/ocean-profile") {
       const season = (params.get("season") || "").trim().toLowerCase() || "all";
-      const data = await fetchJson("med_ocean_profile.json");
-      return data[season] || data.all;
+      const tagId = (params.get("tag_id") || "").trim();
+      const baseData = await fetchJson("med_ocean_profile.json");
+      const base = baseData[season] || baseData.all;
+      if (!tagId || tagId.toLowerCase() === "all") return base;
+
+      const tracks = await fetchJson("med_tracks.json");
+      const depths = [0, 5, 10, 15, 20, 30, 60, 100];
+      const pkeys = ["temp", "sal", "curr", "chl", "pp", "nitrate", "density"];
+      const groups = { presence: [], coastal: [], pelagic: [] };
+      (tracks.presence || []).forEach((r) => {
+        if (r.tag_id !== tagId) return;
+        if (season !== "all" && r.season !== season) return;
+        if (!r.profile) return;
+        groups.presence.push(r.profile);
+        if (r.habitat === "coastal") groups.coastal.push(r.profile);
+        else if (r.habitat === "pelagic") groups.pelagic.push(r.profile);
+      });
+      const qVal = (sorted, q) => {
+        if (!sorted.length) return null;
+        const pos = (sorted.length - 1) * q;
+        const lo = Math.floor(pos);
+        const hi = Math.ceil(pos);
+        return lo === hi ? round(sorted[lo], 4) : round(sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo), 4);
+      };
+      const outGroups = { absence: base.groups.absence };
+      ["presence", "coastal", "pelagic"].forEach((gn) => {
+        const gdata = {};
+        pkeys.forEach((pk) => {
+          const means = [], p25s = [], p75s = [];
+          for (let di = 0; di < depths.length; di++) {
+            const vals = groups[gn]
+              .map((p) => (p[pk] ? p[pk][di] : null))
+              .filter((v) => v != null && !isNaN(v))
+              .sort((a, b) => a - b);
+            means.push(vals.length ? round(avg(vals), 4) : null);
+            p25s.push(qVal(vals, 0.25));
+            p75s.push(qVal(vals, 0.75));
+          }
+          gdata[pk] = { mean: means, p25: p25s, p75: p75s };
+        });
+        outGroups[gn] = gdata;
+      });
+      return {
+        depths,
+        counts: {
+          presence: groups.presence.length,
+          coastal: groups.coastal.length,
+          pelagic: groups.pelagic.length,
+          absence: (base.counts && base.counts.absence) || 0,
+        },
+        groups: outGroups,
+      };
     }
 
     if (path === "/api/med/habitat-stats") return fetchJson("med_habitat_stats.json");
@@ -391,7 +441,14 @@
     if (path === "/api/bioacoustics/overview") return fetchJson("bio_overview.json");
     if (path === "/api/bioacoustics/wav-analysis") {
       const id = (params.get("id") || "").trim();
-      return fetchJson(`wav/${encodeURIComponent(id)}.json`);
+      const offsetS = Math.max(0, Number(params.get("offset_s") || 0));
+      const windowS = Math.max(0.5, Math.min(30, Number(params.get("window_s") || 12)));
+      const nfftRaw = Number(params.get("nfft") || 256);
+      const nfft = nfftRaw === 512 || nfftRaw === 1024 ? nfftRaw : 256;
+      if (Math.abs(offsetS) < 1e-6 && Math.abs(windowS - 12) < 1e-6 && nfft === 256) {
+        return fetchJson(`wav/${encodeURIComponent(id)}.json`);
+      }
+      return computeDynamicWavAnalysis(id, offsetS, windowS, nfft);
     }
     if (path === "/api/bioacoustics/detections") {
       const dataset = (params.get("dataset") || "").trim();
@@ -465,6 +522,229 @@
     } else {
       downloadBlob(toCsv(rows), "text/csv;charset=utf-8", `${dataset}.csv`);
     }
+  }
+
+  // -------------------- CLIENT-SIDE WAV DECODER & FFT/STFT --------------------
+  const wavBufCache = new Map();
+  const fftTables = new Map();
+
+  function getFftTable(nfft) {
+    if (fftTables.has(nfft)) return fftTables.get(nfft);
+    const bits = Math.round(Math.log2(nfft));
+    const hann = new Float64Array(nfft);
+    const bitrev = new Uint16Array(nfft);
+    for (let i = 0; i < nfft; i++) {
+      hann[i] = 0.5 * (1.0 - Math.cos((2.0 * Math.PI * i) / (nfft - 1)));
+      let rev = 0, x = i;
+      for (let b = 0; b < bits; b++) {
+        rev = (rev << 1) | (x & 1);
+        x >>= 1;
+      }
+      bitrev[i] = rev;
+    }
+    const tbl = { hann, bitrev };
+    fftTables.set(nfft, tbl);
+    return tbl;
+  }
+
+  function fftMag(realBuf, nfft) {
+    const { bitrev } = getFftTable(nfft);
+    const re = new Float64Array(nfft);
+    const im = new Float64Array(nfft);
+    for (let i = 0; i < nfft; i++) re[i] = realBuf[bitrev[i]];
+    for (let size = 2; size <= nfft; size <<= 1) {
+      const half = size >> 1;
+      const stepAng = (-2.0 * Math.PI) / size;
+      const wStepRe = Math.cos(stepAng);
+      const wStepIm = Math.sin(stepAng);
+      for (let start = 0; start < nfft; start += size) {
+        let wRe = 1.0, wIm = 0.0;
+        for (let k = 0; k < half; k++) {
+          const i1 = start + k;
+          const i2 = i1 + half;
+          const tRe = wRe * re[i2] - wIm * im[i2];
+          const tIm = wRe * im[i2] + wIm * re[i2];
+          re[i2] = re[i1] - tRe;
+          im[i2] = im[i1] - tIm;
+          re[i1] += tRe;
+          im[i1] += tIm;
+          const nextRe = wRe * wStepRe - wIm * wStepIm;
+          wIm = wRe * wStepIm + wIm * wStepRe;
+          wRe = nextRe;
+        }
+      }
+    }
+    const halfN = nfft >> 1;
+    const scale = nfft * 0.5;
+    const mags = new Float64Array(halfN);
+    for (let k = 0; k < halfN; k++) mags[k] = Math.hypot(re[k], im[k]) / scale;
+    return mags;
+  }
+
+  function decodeWavRiff(arrayBuffer) {
+    const dv = new DataView(arrayBuffer);
+    const readStr = (off, len) => {
+      let s = "";
+      for (let i = 0; i < len; i++) s += String.fromCharCode(dv.getUint8(off + i));
+      return s;
+    };
+    if (dv.byteLength < 44 || readStr(0, 4) !== "RIFF" || readStr(8, 4) !== "WAVE") {
+      throw new Error("Nieprawidłowy format WAV (brak nagłówka RIFF/WAVE)");
+    }
+    let off = 12;
+    let audioFmt = 1, channels = 1, sr = 0, bits = 16;
+    let dataOff = 0, dataSize = 0;
+    while (off + 8 <= dv.byteLength) {
+      const id = readStr(off, 4);
+      const sz = dv.getUint32(off + 4, true);
+      const payload = off + 8;
+      if (id === "fmt " && sz >= 16) {
+        audioFmt = dv.getUint16(payload, true);
+        channels = dv.getUint16(payload + 2, true);
+        sr = dv.getUint32(payload + 4, true);
+        bits = dv.getUint16(payload + 14, true);
+      } else if (id === "data") {
+        dataOff = payload;
+        dataSize = Math.min(sz, dv.byteLength - payload);
+        break;
+      }
+      off = payload + sz + (sz % 2);
+    }
+    const bytesPerSample = bits / 8;
+    const blockAlign = channels * bytesPerSample;
+    const nFrames = blockAlign > 0 ? Math.floor(dataSize / blockAlign) : 0;
+    return { dv, audioFmt, channels, sr, bits, bytesPerSample, blockAlign, dataOff, nFrames };
+  }
+
+  function readSampleNorm(info, frameIdx) {
+    const off = info.dataOff + frameIdx * info.blockAlign;
+    const dv = info.dv;
+    if (info.audioFmt === 3 && info.bits === 32) return Math.max(-1, Math.min(1, dv.getFloat32(off, true)));
+    if (info.bits === 16) return dv.getInt16(off, true) / 32768.0;
+    if (info.bits === 8) return (dv.getUint8(off) - 128) / 128.0;
+    if (info.bits === 24) {
+      let v = dv.getUint8(off) | (dv.getUint8(off + 1) << 8) | (dv.getUint8(off + 2) << 16);
+      if (v & 0x800000) v |= ~0xffffff;
+      return v / 8388608.0;
+    }
+    if (info.bits === 32) return dv.getInt32(off, true) / 2147483648.0;
+    return 0;
+  }
+
+  async function computeDynamicWavAnalysis(wavId, offsetS, windowS, nfft) {
+    const rel = `audio/${encodeURIComponent(wavId)}.wav`;
+    if (!wavBufCache.has(rel)) {
+      wavBufCache.set(
+        rel,
+        fetch(`${DATA_ROOT}/${rel}`).then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}: ${DATA_ROOT}/${rel}`);
+          return r.arrayBuffer();
+        })
+      );
+    }
+    const buf = await wavBufCache.get(rel);
+    const info = decodeWavRiff(buf);
+    const sr = info.sr;
+    const nTotal = info.nFrames;
+    const durS = sr > 0 ? round(nTotal / sr, 4) : 0;
+    let offS = offsetS;
+    if (offS >= durS && durS > 0) offS = Math.max(0, durS - windowS);
+    const startFrame = nTotal > 0 ? Math.min(Math.max(0, Math.round(offS * sr)), Math.max(0, nTotal - 1)) : 0;
+    const availFrames = Math.max(0, nTotal - startFrame);
+    const targetFrames = Math.min(availFrames, Math.max(1, Math.round(windowS * sr)));
+    const stride = targetFrames > 120000 ? Math.max(1, Math.ceil(targetFrames / 120000)) : 1;
+    const nSamp = Math.floor(targetFrames / stride);
+    const samples = new Float32Array(nSamp);
+    for (let i = 0; i < nSamp; i++) samples[i] = readSampleNorm(info, startFrame + i * stride);
+
+    const effSr = sr / stride;
+    const winStartS = sr > 0 ? round(startFrame / sr, 4) : 0;
+    const actualDur = sr > 0 ? Math.max(0, Math.min(durS - winStartS, targetFrames / sr)) : 0;
+
+    let sumSq = 0, peak = 0;
+    for (let i = 0; i < nSamp; i++) {
+      const v = samples[i];
+      const av = Math.abs(v);
+      if (av > peak) peak = av;
+      sumSq += v * v;
+    }
+    const rmsDb = nSamp ? round(20.0 * Math.log10(Math.max(Math.sqrt(sumSq / nSamp), 1e-6)), 2) : -120;
+
+    const nBins = Math.min(240, nSamp);
+    const binStep = nBins ? nSamp / nBins : 1;
+    const waveformBins = [];
+    for (let bi = 0; bi < nBins; bi++) {
+      const s0 = Math.floor(bi * binStep);
+      const s1 = Math.max(s0 + 1, Math.floor((bi + 1) * binStep));
+      let mn = 1, mx = -1, sq = 0;
+      for (let j = s0; j < s1 && j < nSamp; j++) {
+        const v = samples[j];
+        if (v < mn) mn = v;
+        if (v > mx) mx = v;
+        sq += v * v;
+      }
+      const cnt = Math.max(1, Math.min(s1, nSamp) - s0);
+      waveformBins.push({
+        t_s: round(winStartS + ((s0 + s1) * 0.5) / effSr, 5),
+        min: round(mn, 4),
+        max: round(mx, 4),
+        rms: round(Math.sqrt(sq / cnt), 4),
+      });
+    }
+
+    const { hann } = getFftTable(nfft);
+    const nCols = nSamp >= nfft ? Math.min(80, Math.max(1, Math.floor((nSamp - nfft) / (nfft >> 1)) + 1)) : 1;
+    const hop = nSamp > nfft && nCols > 1 ? Math.max(1, Math.floor((nSamp - nfft) / Math.max(1, nCols - 1))) : nfft;
+    const timesS = [];
+    const dbMatrix = [];
+    let minDb = 0, maxDb = -120, first = true;
+    const winBuf = new Float64Array(nfft);
+
+    for (let col = 0; col < nCols; col++) {
+      let sIdx = nSamp >= nfft ? col * hop : 0;
+      if (nSamp >= nfft && sIdx + nfft > nSamp) sIdx = nSamp - nfft;
+      winBuf.fill(0);
+      const avail = Math.min(nfft, nSamp - sIdx);
+      for (let j = 0; j < avail; j++) winBuf[j] = samples[sIdx + j] * hann[j];
+      const mags = fftMag(winBuf, nfft);
+      const dbCol = new Array(mags.length);
+      for (let k = 0; k < mags.length; k++) {
+        const db = round(20.0 * Math.log10(Math.max(mags[k], 1e-6)), 2);
+        if (first) { minDb = db; maxDb = db; first = false; }
+        else { if (db < minDb) minDb = db; if (db > maxDb) maxDb = db; }
+        dbCol[k] = db;
+      }
+      timesS.push(round(winStartS + (sIdx + Math.min(nfft, avail) * 0.5) / effSr, 5));
+      dbMatrix.push(dbCol);
+    }
+
+    const halfN = nfft >> 1;
+    const freqsHz = new Array(halfN);
+    for (let k = 0; k < halfN; k++) freqsHz[k] = round((k * effSr) / nfft, 2);
+
+    return {
+      id: wavId,
+      name: `${wavId}.wav`,
+      sample_rate_hz: sr,
+      effective_sample_rate_hz: round(effSr, 2),
+      channels: info.channels,
+      duration_s: durS,
+      window_start_s: winStartS,
+      window_duration_s: round(actualDur, 4),
+      nfft,
+      freq_res_hz: round(effSr / nfft, 2),
+      scale_unit: "dBFS (relative, JS FFT)",
+      rms_db: rmsDb,
+      peak_amp: round(peak, 4),
+      waveform_bins: waveformBins,
+      spectrogram: {
+        times_s: timesS,
+        freqs_hz: freqsHz,
+        db_matrix: dbMatrix,
+        min_db: round(minDb, 2),
+        max_db: round(maxDb, 2),
+      },
+    };
   }
 
   window.PROJECT_OCEAN_STATIC_API = {

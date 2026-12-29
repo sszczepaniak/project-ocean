@@ -320,7 +320,8 @@
                   <th id="th-grp-b">Pelagic</th>
                   <th>t</th>
                   <th>Cohen d</th>
-                  <th>p-value</th>
+                  <th title="Test Welcha zakłada niezależność punktów (pseudoreplikacja)">p (Welch)</th>
+                  <th title="Test parowany na średnich per żółw (odporny na pseudoreplikację)">p (klaster)</th>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -331,17 +332,29 @@
         <div class="card card-span-2">
           <div class="card-header">
             <div>
-              <h3>Symulator Przydatności Siedliska (ML — Regresja Logistyczna L2)</h3>
-              <p class="card-sub" id="ml-model-meta">Model wytrenowany w build_db.py na rzeczywistych danych presence vs pseudo-absence</p>
+              <h3>Symulator Przydatności Siedliska (ML — Random Forest vs Regresja Logistyczna)</h3>
+              <p class="card-sub" id="ml-model-meta">Porównanie walidacji losowej (5-fold) z uczciwym Leave-One-Turtle-Out (GroupKFold, N=7)</p>
             </div>
-            <div class="prob-display">
-              <span class="prob-label">Szacowane P(Presence)</span>
-              <span class="prob-value" id="ml-prob-value">—%</span>
+            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+              <label class="ctrl" style="min-width:240px;">
+                <span>Aktywny model</span>
+                <select id="ml-model-select" class="compact-select">
+                  <option value="rf_presence">Random Forest — Presence vs Absence</option>
+                  <option value="rf_habitat">Random Forest — Coastal vs Pelagic</option>
+                  <option value="logistic">Regresja Logistyczna L2 (Baseline)</option>
+                </select>
+              </label>
+              <div class="prob-display">
+                <span class="prob-label" id="ml-prob-label">Szacowane P(Presence)</span>
+                <span class="prob-value" id="ml-prob-value">—%</span>
+              </div>
             </div>
           </div>
 
+          <div class="cv-strip" id="ml-cv-compare"></div>
+
           <div class="ml-note">
-            <strong>Uwaga naukowa:</strong> W oryginalnym zbiorze CMCC punkty pseudo-absence zostały wylosowane blisko punktów presence (ten sam dzień i sąsiednia okolica), dlatego liniowy model logistyczny osiąga umiarkowany sygnał (zobacz dokładne AUC poniżej). Z kolei rozróżnienie <em>coastal vs pelagic</em> wykazuje potężną separację fizyczną (głębokość dna: 50 m vs 1000 m, MLD: 21 m vs 77 m).
+            <strong>Audyt wycieku danych:</strong> W oryginalnym zbiorze CMCC punkty <em>pseudo-absence</em> leżą w promieniu ok. 4–7 km od punktów <em>presence</em> tego samego dnia. Losowy podział zawyża wynik Random Forest (wyciek obserwacji tego samego żółwia), podczas gdy walidacja <strong>Leave-One-Turtle-Out (GroupKFold)</strong> mierzy realną generalizację na nieznanego osobnika.
           </div>
 
           <div class="ml-layout">
@@ -350,7 +363,7 @@
               <div class="ml-prob-bar-wrap">
                 <div class="ml-prob-bar" id="ml-prob-bar"></div>
               </div>
-              <div class="mini-title" style="margin-top:14px;">Wkład poszczególnych cech (w · z-score)</div>
+              <div class="mini-title" id="ml-contrib-title" style="margin-top:14px;">Ważność / wkład cech</div>
               <div class="chart-box chart-sm"><canvas id="chart-ml-contrib"></canvas></div>
             </div>
           </div>
@@ -658,6 +671,14 @@
               <option value="30">30 s</option>
             </select>
           </label>
+          <label class="ctrl">
+            <span>Rozdzielczość NFFT</span>
+            <select id="bio-wav-nfft">
+              <option value="256" selected>256 pkt</option>
+              <option value="512">512 pkt</option>
+              <option value="1024">1024 pkt</option>
+            </select>
+          </label>
           <div class="ctrl-actions">
             <button class="btn-primary" id="bio-wav-analyze-btn">Analizuj okno STFT</button>
           </div>
@@ -669,7 +690,7 @@
             <canvas id="bio-waveform-canvas" class="bio-canvas bio-wave"></canvas>
           </div>
           <div>
-            <div class="mini-title">Spektrogram STFT (okno Hanna, NFFT=256, dB)</div>
+            <div class="mini-title" id="bio-spec-title">Spektrogram STFT (okno Hanna, NFFT=256, dBFS względne — bez kalibracji hydrofonu)</div>
             <canvas id="bio-spec-canvas" class="bio-canvas bio-spec"></canvas>
           </div>
         </div>
