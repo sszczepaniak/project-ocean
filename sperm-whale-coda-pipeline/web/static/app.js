@@ -75,8 +75,12 @@ function toast(msg, timeout = 4200) {
   $("#toast").hidden = false;
   messageTimer = setTimeout(() => ($("#toast").hidden = true), timeout);
 }
+const isStatic = document.documentElement.hasAttribute("data-static");
+function asset(url, ext = "json") {
+  return isStatic ? "." + url + "." + ext : url;
+}
 async function get(url, opts) {
-  const res = await fetch(url, opts);
+  const res = await fetch(asset(url), opts);
   const json = await res.json();
   if (!res.ok) throw Error(json.error || "Dane są niedostępne.");
   return json;
@@ -93,7 +97,7 @@ $("#modal").onclick = (e) => {
 $("#help").onclick = () =>
   modal(
     "Jak korzystać z CodaLab?",
-    `<p>Wybierz nagranie z biblioteki lub wczytaj własny WAV. Wykres pokazuje częstotliwości w czasie. Jasne pionowe ślady to krótkie impulsy.</p><p><b>Kliknij wykres</b>, aby przewinąć nagranie. Kliknij znacznik kody lub przycisk odtwarzania w tabeli, aby odsłuchać serię. Spacja wstrzymuje i wznawia odsłuch.</p><p><b>ICI</b> to odstęp między kolejnymi kliknięciami. W zakładce Rytmy porównasz wzorce z Dominiki. Walidacja pokazuje wyniki testów.</p><p>Aplikacja działa lokalnie. Dane z plików WAV pozostają na tym komputerze.</p>`,
+    `<p>Wybierz nagranie z biblioteki. Wykres pokazuje częstotliwości w czasie. Jasne pionowe ślady to krótkie impulsy.</p><p><b>Kliknij wykres</b>, aby przewinąć nagranie. Kliknij znacznik kody lub przycisk odtwarzania w tabeli, aby odsłuchać serię. Spacja wstrzymuje i wznawia odsłuch.</p><p><b>ICI</b> to odstęp między kolejnymi kliknięciami. W zakładce Rytmy porównasz wzorce z Dominiki. W zakładce Badania znajdziesz wyniki testów.</p><p>${isStatic ? 'Nagrania z <a href="https://huggingface.co/datasets/orrp/DSWP">Dominica Sperm Whale Project</a>, Paradise i in. (2025), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Odsłuch wykorzystuje kopie 16-bitowe oraz wersje po filtracji.' : "Aplikacja działa lokalnie. Dane z plików WAV pozostają na tym komputerze."}</p>`,
   );
 $("#specHelp").onclick = () =>
   modal(
@@ -130,7 +134,7 @@ function libraryView() {
     const btn = document.createElement("button");
     btn.className = "record";
     btn.dataset.id = r.id;
-    btn.innerHTML = `<img loading="lazy" src="/api/thumb/${r.id}" alt=""><span class="file"><b></b><small>${collection[r.collection]} · ${fmt(r.duration_s)} s</small></span><span class="currentIcon"></span>`;
+    btn.innerHTML = `<img loading="lazy" src="${asset("/api/thumb/" + r.id, "png")}" alt=""><span class="file"><b></b><small>${collection[r.collection]} · ${fmt(r.duration_s)} s</small></span><span class="currentIcon"></span>`;
     btn.querySelector("b").textContent = r.file;
     btn.title = r.file + " · " + r.candidates + " wykrytych serii";
     btn.onclick = () => load(r.id);
@@ -226,7 +230,7 @@ async function media(resume) {
   draw();
   const path = selected + "/" + mode;
   const img = new Image();
-  img.src = "/api/spectrum/" + path;
+  img.src = asset("/api/spectrum/" + path, "png");
   const loaded = img.decode().then(() => {
     if (token === mediaId) {
       image = img;
@@ -234,7 +238,7 @@ async function media(resume) {
     }
   });
   try {
-    const res = await fetch("/api/audio/" + path);
+    const res = await fetch(asset("/api/audio/" + path, "wav"));
     if (!res.ok) throw Error("Brak pliku audio.");
     const bytes = await res.arrayBuffer();
     if (token !== mediaId) return;
@@ -826,7 +830,18 @@ $("#export").onclick = () => {
     (b) => (b.onclick = () => saveFile(b.dataset.save)),
   );
 };
+if (isStatic) {
+  $("#upload").textContent = "Własny WAV?";
+  $("#file").disabled = true;
+  $("#collection").closest("label").hidden = true;
+  $("#collection").closest("label").style.display = "none";
+}
 $("#upload").onclick = () => {
+  if (isStatic)
+    return modal(
+      "Analiza własnych nagrań",
+      '<p>Wersja internetowa pozwala odsłuchać i zbadać 100 nagrań z Dominiki. Do wykrywania kliknięć we własnym pliku WAV potrzebujesz lokalnej wersji CodaLab z Pythonem.</p><p><a href="https://github.com/sszczepaniak/project-ocean#uruchomienie-codalab-na-macos-i-linuksie">Zobacz instrukcję instalacji na GitHubie →</a></p>',
+    );
   modal(
     "Wczytaj nagranie WAV",
     `<p>Analiza obejmie pierwsze 30 sekund z pierwszego kanału. Wybierz WAV mono lub stereo o częstotliwości 8–96 kHz, do 32 MB.</p><p>Plik jest przetwarzany lokalnie. Dodane nagrania są dostępne w tej sesji do odświeżenia strony lub wyczerpania pamięci podręcznej.</p><button id="choose" class="outline">${icon("upload")}Wybierz plik WAV</button>`,
@@ -964,7 +979,7 @@ function validationPage() {
   );
   const pct = (x) => fmt(100 * x, 1) + "%";
   $("#walidacja").innerHTML =
-    `<h1>Walidacja</h1><p class="sub">Wyniki badania na nagraniach Watkins i DSWP. Własne pliki nie zmieniają tych statystyk.</p>
+    `<h1>Walidacja</h1><p class="sub">Wyniki badania na nagraniach Watkins i DSWP. ${isStatic ? "Wersja internetowa udostępnia do odsłuchu 100 nagrań DSWP." : "Własne pliki nie zmieniają tych statystyk."}</p>
  <article class="card bigdata">${[
    ["files", "Pliki WAV"],
    ["seconds", "Długość nagrań"],
@@ -1035,9 +1050,10 @@ async function init() {
     libraryView();
     if (library.length) {
       const requested = new URLSearchParams(location.search).get("clip");
-      await load(library.find((entry) => entry.id === requested)?.id ?? library[0].id);
-    }
-    else {
+      await load(
+        library.find((entry) => entry.id === requested)?.id ?? library[0].id,
+      );
+    } else {
       $("#filename").textContent = "Wczytaj plik WAV";
       $("#play").disabled = $("#export").disabled = true;
       $("#dataTable").innerHTML =

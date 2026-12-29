@@ -64,6 +64,8 @@ const info = {
     "Jak zmieniło się tempo względem pierwszego nagrania? Zwróć uwagę na dwie dłuższe przerwy.",
   ],
 };
+const isStatic = document.documentElement.hasAttribute("data-static");
+const labURL = isStatic ? "./lab.html" : "/lab";
 let library = [],
   tour = [],
   ctx,
@@ -72,7 +74,9 @@ let library = [],
   mode = "raw",
   timer;
 async function get(path, audio = false) {
-  const r = await fetch(path);
+  const r = await fetch(
+    isStatic ? "." + path + (audio ? ".wav" : ".json") : path,
+  );
   if (!r.ok) throw Error(path);
   return audio ? r.arrayBuffer() : r.json();
 }
@@ -338,7 +342,7 @@ function recordings(d) {
  ${wave(d)}
  <div class="line">${filters()}<span>Wykryte kliknięcia · ${m.clicks}</span></div>
  </section>
- <p>${action("Otwórz to nagranie w laboratorium", "/lab?clip=" + m.id)}</p></div>
+ <p>${action("Otwórz to nagranie w laboratorium", labURL + "?clip=" + m.id)}</p></div>
  <aside class="panel"><div class="line"><h3>Biblioteka</h3><span id="size"></span></div>
  <input type="search" id="find" placeholder="Szukaj nazwy, rytmu lub pliku" aria-label="Szukaj nagrań">
  <div class="list"></div></aside></div></div>`;
@@ -509,6 +513,14 @@ const lessons = [
     "dswp-8",
   ],
 ];
+if (isStatic) {
+  lessons[3] = [
+    "Odszum",
+    "Znajdź pary w szumie",
+    "Po najdłuższej przerwie zaczyna się druga grupa. Ile kliknięć usłyszysz w każdej z dwóch grup? Porównaj oryginał z wersją po filtracji.",
+    "dswp-80",
+  ];
+}
 function training(d, n) {
   const [label, title, body] = lessons[n];
   const target = d.clicks.map((c) => c.time_s),
@@ -517,7 +529,7 @@ function training(d, n) {
     String(target.length),
     d.codas[0]?.family_hint,
     null,
-    String(d.codas.length),
+    isStatic ? "2" : String(d.codas.length),
   ][n];
   const options = [
     ["3", "4", "5", "6"],
@@ -535,7 +547,7 @@ function training(d, n) {
  <div class="lessons">${lessons.map(([name], i) => `<a href="#nauka/${i + 1}" ${n === i ? 'aria-current="true"' : ""}>${i + 1}. ${name}</a>`).join("")}</div>
  <div class="panel player">
  <div class="eyebrow">Ćwiczenie ${n + 1} z 5</div><h2>${title}</h2><p>${body}</p>
- <div class="controls">${play()}${speed(n === 3 ? 1 : 0.5)}${n === 3 ? filters() : ""}</div>
+ <div class="controls">${play()}${speed(n === 3 ? (isStatic ? 0.25 : 1) : 0.5)}${n === 3 ? filters() : ""}</div>
  ${
    n === 2
      ? `<button id="pad">Stuknij tutaj <span>0 / 5</span></button><div id="compare"></div>`
@@ -696,8 +708,7 @@ async function route() {
     }
   } catch (e) {
     if (version === request)
-      stage.innerHTML =
-        '<div class="wrap heading"><p>Nie można wczytać nagrania. Sprawdź połączenie z lokalnym serwerem i odśwież stronę.</p><a href="/lab">Laboratorium</a></div>';
+      stage.innerHTML = `<div class="wrap heading"><p>Nie można wczytać nagrania. Sprawdź połączenie i odśwież stronę.</p><a href="${labURL}">Laboratorium</a></div>`;
     console.error(e);
   }
 }

@@ -193,7 +193,7 @@ main:focus-visible {
       var(--bg) 100%
     ),
     linear-gradient(90deg, #010e22 2%, transparent 53%),
-    url(/ocean.png) right top / 96% 100% no-repeat;
+    url(./ocean.png) right top / 96% 100% no-repeat;
   z-index: -1;
 }
 .sonar {

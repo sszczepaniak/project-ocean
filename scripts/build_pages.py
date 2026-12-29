@@ -66,8 +66,9 @@ def safe_mesh_filename(mesh_id):
 
 
 def copy_static_shell():
-    if os.path.isdir(DOCS_DIR):
-        shutil.rmtree(DOCS_DIR)
+    # CodaLab is an independent Pages export. Only refresh the Observatory data.
+    if os.path.isdir(OUT_DATA_DIR):
+        shutil.rmtree(OUT_DATA_DIR)
     os.makedirs(OUT_DATA_DIR, exist_ok=True)
 
     # .nojekyll so GitHub Pages serves everything untouched
@@ -80,7 +81,7 @@ def copy_static_shell():
         if not os.path.exists(src):
             continue
         if os.path.isdir(src):
-            shutil.copytree(src, dst)
+            shutil.copytree(src, dst, dirs_exist_ok=True)
         else:
             shutil.copy2(src, dst)
 

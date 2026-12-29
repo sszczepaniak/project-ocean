@@ -7,6 +7,8 @@ Workspace projektu naukowo-wizualizacyjnego **Project Ocean**. Interaktywna wers
 
 ## CodaLab · Jak rozmawiają kaszaloty?
 
+**[Otwórz CodaLab w przeglądarce](https://sszczepaniak.github.io/project-ocean/codalab/)** · 100 nagrań z Dominiki, atlas rytmów, pięć ćwiczeń i laboratorium. Do analizy własnych plików WAV lub odsłuchu pięciu dodatkowych nagrań Watkins użyj wersji lokalnej.
+
 [**CodaLab**](sperm-whale-coda-pipeline/) pozwala posłuchać kaszalotów i zobaczyć, jak przerwy między kliknięciami tworzą rytm. Porównaj nagrania 8.wav i 87.wav z Dominiki. W obu detektor znalazł pięć kliknięć. W pierwszym ostatnie trzy padają szybciej, w drugim odstępy są niemal równe.
 
 [Wyniki analizy 105 nagrań](sperm-whale-coda-pipeline/#results-on-real-audio) · [Spektrogram z detekcjami](sperm-whale-coda-pipeline/docs/figures/spectrogram_comparison.png) · [Źródła nagrań](sperm-whale-coda-pipeline/data/README.md)
@@ -24,7 +26,7 @@ python scripts/download_data.py
 python web/server.py
 ```
 
-Otwórz [CodaLab na swoim komputerze](http://127.0.0.1:8787/). Aplikacja korzysta z lokalnego serwera Pythona. Demo Obserwatorium na GitHub Pages działa niezależnie.
+Otwórz [CodaLab na swoim komputerze](http://127.0.0.1:8787/). Ta wersja korzysta z lokalnego serwera Pythona. Demo Obserwatorium na GitHub Pages działa niezależnie.
 
 ## Struktura katalogów
 

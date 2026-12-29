@@ -16,6 +16,12 @@ Can a transparent energy detector isolate repeatable timing patterns in noisy re
 
 These are separate experiments. The audio study uses 105 real WAV files. The rhythm benchmark uses published interval measurements from Dominica with family labels. There is no assumed mapping between audio file numbers and reference rows.
 
+## CodaLab · public demo
+
+[Open CodaLab](https://sszczepaniak.github.io/project-ocean/codalab/) or [inspect the spectrogram for 8.wav](https://sszczepaniak.github.io/project-ocean/codalab/lab.html?clip=dswp-8). The public viewer loads precomputed results and 16-bit listening copies of [100 DSWP recordings](../docs/codalab/CREDITS.md). Lesson four uses DSWP 80.wav. The validation report covers the full local experiment. The five Watkins recordings and analysis of personal WAVs are available in the local version.
+
+To refresh the GitHub Pages export, install the package, download the dataset, then run `python scripts/build_pages.py` from this subdirectory. Commit the generated `../docs/codalab/` with the source changes. The main Observatory has a separate build script.
+
 ## CodaLab · local web viewer
 
 Run the Polish-language viewer from the source checkout after installation and data download. On macOS, double-click [CodaLab.command](CodaLab.command) with the project virtual environment in place. On any supported platform, run the following command and open [CodaLab](http://127.0.0.1:8787/).
