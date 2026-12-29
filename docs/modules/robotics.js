@@ -11,6 +11,8 @@
     pitch: 0.38,
     zoom: 1.0,
     wireframe: false,
+    autoRotate: true,
+    rafId: null,
     dragging: false,
     lastX: 0,
     lastY: 0,
@@ -80,8 +82,10 @@
       )
       .join("");
 
-    // Prefer a recognizable vehicle hull/frame mesh initially
+    // Prefer a detailed visual vehicle mesh (not low-poly *_phy collision cylinder)
     const preferred =
+      meshes.find((m) => /mola_auv_base$/i.test(m.id)) ||
+      meshes.find((m) => !/_phy/i.test(m.id) && /(mola|ricketts|lrauv|docking)/i.test(m.id)) ||
       meshes.find((m) => /mola|ricketts|lrauv|frame|hull/i.test(m.id) || /mola|ricketts|lrauv/i.test(m.name)) ||
       meshes[0];
     if (preferred) {
@@ -129,12 +133,18 @@
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Background gradient + subtle floor grid
+    // Pelagic studio background gradient + delicate brass reticle
     const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.65);
-    bg.addColorStop(0, "#0d2945");
-    bg.addColorStop(1, "#030b16");
+    bg.addColorStop(0, "#173c54");
+    bg.addColorStop(1, "#091823");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = "rgba(233, 185, 106, 0.14)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, Math.min(w, h) * 0.39, 0, Math.PI * 2);
+    ctx.stroke();
 
     const mesh = state.mesh;
     if (!mesh || !mesh.vertices || !mesh.vertices.length || !mesh.faces || !mesh.faces.length) {
@@ -229,25 +239,25 @@
       ctx.closePath();
 
       if (state.wireframe) {
-        ctx.strokeStyle = `rgba(34, 211, 238, ${(0.25 + 0.6 * tr.shade).toFixed(2)})`;
+        ctx.strokeStyle = `rgba(233, 185, 106, ${(0.28 + 0.6 * tr.shade).toFixed(2)})`;
         ctx.lineWidth = 0.85;
         ctx.stroke();
       } else {
         const s = tr.shade;
-        const r = Math.round(14 + 34 * s);
-        const g = Math.round(80 + 148 * s);
-        const b = Math.round(115 + 135 * s);
+        const r = Math.round(92 + 132 * s);
+        const g = Math.round(132 + 102 * s);
+        const b = Math.round(148 + 86 * s);
         ctx.fillStyle = `rgb(${r},${g},${b})`;
         ctx.fill();
-        ctx.strokeStyle = "rgba(8, 28, 48, 0.32)";
-        ctx.lineWidth = 0.5;
+        ctx.strokeStyle = "rgba(11, 30, 44, 0.25)";
+        ctx.lineWidth = 0.45;
         ctx.stroke();
       }
     }
 
     // Subtle HUD orientation hint
-    ctx.fillStyle = "rgba(147, 173, 198, 0.7)";
-    ctx.font = "11px ui-monospace, monospace";
+    ctx.fillStyle = "rgba(244, 239, 228, 0.68)";
+    ctx.font = "11px 'SF Mono', ui-monospace, monospace";
     ctx.fillText(
       `yaw ${(state.yaw * 57.3).toFixed(0)}° · pitch ${(state.pitch * 57.3).toFixed(0)}° · zoom ${state.zoom.toFixed(2)}x`,
       12,
@@ -315,7 +325,7 @@
     tbody.innerHTML = materials
       .map(
         (m) => `<tr>
-          <td style="color:#22d3ee">${safeHtml(m.name)}</td>
+          <td style="color:#196d64;font-weight:600">${safeHtml(m.name)}</td>
           <td>${fmtNum(m.density, 1)}</td>
           <td>${fmtNum(m.restitution, 2)}</td>
         </tr>`
@@ -374,6 +384,15 @@
       renderMeshCanvas();
     });
 
+    const arBtn = $("rob-autorotate-btn");
+    if (arBtn) {
+      arBtn.addEventListener("click", () => {
+        state.autoRotate = !state.autoRotate;
+        arBtn.classList.toggle("active", state.autoRotate);
+        if (state.autoRotate) startAutoRotate();
+      });
+    }
+
     $("rob-reset-view").addEventListener("click", () => {
       state.yaw = 0.65;
       state.pitch = 0.38;
@@ -384,6 +403,8 @@
     const canvas = $("rob-mesh-canvas");
     canvas.addEventListener("pointerdown", (e) => {
       state.dragging = true;
+      state.autoRotate = false;
+      if (arBtn) arBtn.classList.remove("active");
       state.lastX = e.clientX;
       state.lastY = e.clientY;
       if (canvas.setPointerCapture) {
@@ -421,8 +442,24 @@
     );
   }
 
+  function startAutoRotate() {
+    if (state.rafId != null) return;
+    const tick = () => {
+      state.rafId = null;
+      const panel = document.getElementById("area-robotics");
+      const visible = panel && panel.classList.contains("active");
+      if (state.autoRotate && !state.dragging && visible && state.mesh) {
+        state.yaw += 0.0065;
+        renderMeshCanvas();
+        state.rafId = window.requestAnimationFrame(tick);
+      }
+    };
+    state.rafId = window.requestAnimationFrame(tick);
+  }
+
   function onActivate() {
     if (state.mesh) renderMeshCanvas();
+    if (state.autoRotate) startAutoRotate();
   }
 
   window.ProjectOceanModules.robotics = { load, onActivate };

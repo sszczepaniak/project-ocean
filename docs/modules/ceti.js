@@ -5,10 +5,10 @@
   window.ProjectOceanModules = window.ProjectOceanModules || {};
 
   const COART_COLORS = {
-    aa: "#22d3ee",
-    ai: "#f59e0b",
-    ia: "#fb7185",
-    ii: "#10b981",
+    aa: "#196d64",
+    ai: "#b88428",
+    ia: "#c85a32",
+    ii: "#26547c",
   };
 
   const state = {
@@ -101,19 +101,19 @@
           {
             label: "a-vowel",
             data: sorted.map((w) => w.a_count || 0),
-            backgroundColor: "rgba(34, 211, 238, 0.85)",
+            backgroundColor: "rgba(25, 109, 100, 0.85)",
             borderRadius: 3,
           },
           {
             label: "i-vowel",
             data: sorted.map((w) => w.i_count || 0),
-            backgroundColor: "rgba(16, 185, 129, 0.85)",
+            backgroundColor: "rgba(200, 90, 50, 0.85)",
             borderRadius: 3,
           },
           {
             label: "unknown",
             data: sorted.map((w) => w.unknown_count || 0),
-            backgroundColor: "rgba(148, 163, 184, 0.65)",
+            backgroundColor: "rgba(138, 130, 118, 0.55)",
             borderRadius: 3,
           },
         ],
@@ -142,17 +142,17 @@
           {
             label: "a-vowel",
             data: top.map((t) => t.a_count || 0),
-            backgroundColor: "rgba(34, 211, 238, 0.85)",
+            backgroundColor: "rgba(38, 84, 124, 0.85)",
           },
           {
             label: "i-vowel",
             data: top.map((t) => t.i_count || 0),
-            backgroundColor: "rgba(16, 185, 129, 0.85)",
+            backgroundColor: "rgba(184, 132, 40, 0.85)",
           },
           {
             label: "Pozostałe / unknown",
             data: top.map((t) => Math.max(0, (t.count || 0) - (t.a_count || 0) - (t.i_count || 0))),
-            backgroundColor: "rgba(148, 163, 184, 0.55)",
+            backgroundColor: "rgba(138, 130, 118, 0.45)",
           },
         ],
       },
@@ -328,7 +328,7 @@
         const mmCls = mm == null ? "" : mm > 40 ? "badge-bad" : mm > 0 ? "badge-warn" : "badge-ok";
         return `<tr>
           <td>${safeHtml(r.codanum)}</td>
-          <td style="color:#22d3ee">${safeHtml(r.whale)}</td>
+          <td style="color:#196d64;font-weight:600">${safeHtml(r.whale)}</td>
           <td>${r.focal ? "tak" : "nie"}</td>
           <td>${safeHtml(r.codatype)}</td>
           <td>${fmtNum(r.duration_s, 3)}</td>

@@ -9,20 +9,20 @@
     reunion: "Réunion",
   };
   const SITE_COLORS = {
-    aldabra: "#22d3ee",
-    europa: "#10b981",
-    mayotte: "#f59e0b",
-    reunion: "#fb7185",
+    aldabra: "#196d64",
+    europa: "#26547c",
+    mayotte: "#b88428",
+    reunion: "#c85a32",
   };
   const TOD_COLORS = {
-    dawn: "#f59e0b",
-    morning: "#38bdf8",
-    afternoon: "#10b981",
-    dusk: "#a78bfa",
-    night: "#6366f1",
+    dawn: "#d49a2a",
+    morning: "#2f80a8",
+    afternoon: "#196d64",
+    dusk: "#c85a32",
+    night: "#4c4c7a",
   };
   const TAG_PALETTE = [
-    "#22d3ee", "#10b981", "#f59e0b", "#fb7185", "#a78bfa", "#38bdf8", "#f97316",
+    "#196d64", "#c85a32", "#26547c", "#b88428", "#6d597a", "#3d857d", "#d4764e",
   ];
   const SEASON_LABELS = {
     spring: "Wiosna",
@@ -39,11 +39,11 @@
     density: "Gęstość wody [kg/m³]",
   };
 
-  // Global Chart.js defaults for dark deep-ocean UI
+  // Global Chart.js defaults for warm Nautical Field Atlas paper
   if (window.Chart) {
-    Chart.defaults.color = "#93adc6";
-    Chart.defaults.borderColor = "rgba(56, 189, 248, 0.12)";
-    Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    Chart.defaults.color = "#415663";
+    Chart.defaults.borderColor = "rgba(16, 33, 43, 0.09)";
+    Chart.defaults.font.family = '"Avenir Next", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif';
     Chart.defaults.font.size = 11.5;
   }
 
@@ -131,15 +131,15 @@
         tile.height = size.y;
         const ctx = tile.getContext("2d");
 
-        // Deep-ocean gradient background (zero external HTTP requests)
+        // Deep Prussian-blue bathymetric ocean background (zero external HTTP requests)
         const grad = ctx.createLinearGradient(0, 0, size.x, size.y);
-        grad.addColorStop(0, "#071b2f");
-        grad.addColorStop(1, "#041120");
+        grad.addColorStop(0, "#102c3f");
+        grad.addColorStop(1, "#0b2030");
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, size.x, size.y);
 
-        // Subtle tile boundary & mid-grid
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+        // Subtle chart graticule boundary
+        ctx.strokeStyle = "rgba(244, 239, 228, 0.05)";
         ctx.lineWidth = 1;
         ctx.strokeRect(0.5, 0.5, size.x - 1, size.y - 1);
 
@@ -162,9 +162,9 @@
           const minLon = Math.min(nw.lng, se.lng);
           const maxLon = Math.max(nw.lng, se.lng);
 
-          ctx.strokeStyle = "rgba(34, 211, 238, 0.14)";
-          ctx.fillStyle = "rgba(147, 173, 198, 0.48)";
-          ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.strokeStyle = "rgba(244, 239, 228, 0.11)";
+          ctx.fillStyle = "rgba(244, 239, 228, 0.45)";
+          ctx.font = "10px 'SF Mono', ui-monospace, Menlo, monospace";
 
           const startLat = Math.ceil(minLat / step) * step;
           for (let lat = startLat; lat <= maxLat + 1e-9; lat += step) {
@@ -214,18 +214,18 @@
   }
 
   const GEO_LABELS = [
-    [42.9, 12.6, "Włochy"],
-    [43.2, 15.6, "Adriatyk"],
-    [38.3, 18.6, "M. Jońskie"],
-    [37.4, 14.2, "Sycylia"],
-    [-19.2, 46.7, "Madagaskar"],
-    [-9.42, 46.35, "Aldabra"],
-    [-22.36, 40.36, "Europa"],
-    [-12.82, 45.16, "Mayotte"],
-    [-21.12, 55.53, "Réunion"],
-    [-17.2, 35.4, "Mozambik"],
-    [36.3, -119.5, "Kalifornia"],
-    [30.2, -114.5, "Baja"],
+    [42.9, 12.6, "Włochy", "land"],
+    [43.1, 15.8, "Adriatyk", "sea"],
+    [38.3, 18.6, "M. Jońskie", "sea"],
+    [37.4, 14.2, "Sycylia", "land"],
+    [-19.2, 46.7, "Madagaskar", "land"],
+    [-9.42, 46.35, "Aldabra", "sea"],
+    [-22.36, 40.36, "Europa", "sea"],
+    [-12.82, 45.16, "Mayotte", "sea"],
+    [-21.12, 55.53, "Réunion", "sea"],
+    [-17.2, 35.4, "Mozambik", "land"],
+    [36.3, -119.5, "Kalifornia", "land"],
+    [30.2, -114.5, "Baja", "land"],
   ];
 
   function addOfflineBasemap(map) {
@@ -241,21 +241,21 @@
         pane: "coastPane",
         interactive: false,
         style: () => ({
-          color: "rgba(56, 189, 248, 0.55)",
-          weight: 1.1,
-          fillColor: "#142f48",
-          fillOpacity: 0.92,
+          color: "#8f7f63",
+          weight: 1.2,
+          fillColor: "#dfd6c1",
+          fillOpacity: 0.94,
         }),
       }).addTo(map);
-      GEO_LABELS.forEach(([lat, lon, text]) => {
+      GEO_LABELS.forEach(([lat, lon, text, kind]) => {
         L.marker([lat, lon], {
           pane: "coastPane",
           interactive: false,
           icon: L.divIcon({
-            className: "coast-label",
+            className: `coast-label ${kind || "sea"}`,
             html: text,
             iconSize: [0, 0],
-            iconAnchor: [-4, 6],
+            iconAnchor: kind === "sea" ? [-12, 7] : [-2, 6],
           }),
         }).addTo(map);
       });
@@ -278,13 +278,13 @@
 
   function colorRamp(val, vmin, vmax) {
     const t = Math.max(0, Math.min(1, (val - vmin) / Math.max(1e-9, vmax - vmin)));
-    // Deep blue -> cyan -> emerald -> amber -> coral
+    // Pelagic teal -> seafoam -> brass -> terracotta coral
     const stops = [
-      [14, 116, 144],
-      [34, 211, 238],
-      [16, 185, 129],
-      [245, 158, 11],
-      [251, 113, 133],
+      [38, 84, 124],
+      [42, 138, 130],
+      [140, 179, 105],
+      [216, 160, 56],
+      [200, 90, 50],
     ];
     const x = t * (stops.length - 1);
     const i = Math.min(stops.length - 2, Math.floor(x));
@@ -308,6 +308,9 @@
     state.activeArea = area;
     document.querySelectorAll(".area-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.area === area);
+    });
+    document.querySelectorAll(".portal-card").forEach((b) => {
+      b.classList.toggle("active", b.dataset.storyArea === area);
     });
     document.querySelectorAll(".area-panel").forEach((p) => {
       p.classList.toggle("active", p.id === `area-${area}`);
@@ -420,16 +423,16 @@
           {
             label: "Liczba nurkowań",
             data: state.swioSites.map((s) => s.total_dives),
-            backgroundColor: state.swioSites.map((s) => SITE_COLORS[s.location] || "#22d3ee"),
-            borderRadius: 6,
+            backgroundColor: state.swioSites.map((s) => SITE_COLORS[s.location] || "#196d64"),
+            borderRadius: 5,
             yAxisID: "y",
           },
           {
             label: "Śr. strata pakietów [%]",
             data: state.swioSites.map((s) => Number((s.avg_msg_loss_pct || 0).toFixed(1))),
             type: "line",
-            borderColor: "#fb7185",
-            backgroundColor: "#fb7185",
+            borderColor: "#c85a32",
+            backgroundColor: "#c85a32",
             tension: 0.3,
             yAxisID: "y1",
           },
@@ -464,13 +467,13 @@
           {
             label: `Green (${green.length})`,
             data: green.map((t) => ({ x: t.length_curv_cm, y: t.weight_kg, name: t.name, loc: t.location })),
-            backgroundColor: "rgba(16, 185, 129, 0.85)",
+            backgroundColor: "rgba(25, 109, 100, 0.85)",
             pointRadius: 6,
           },
           {
             label: `Hawksbill (${hawks.length})`,
             data: hawks.map((t) => ({ x: t.length_curv_cm, y: t.weight_kg, name: t.name, loc: t.location })),
-            backgroundColor: "rgba(245, 158, 11, 0.9)",
+            backgroundColor: "rgba(200, 90, 50, 0.88)",
             pointRadius: 6,
           },
         ],
@@ -509,13 +512,13 @@
           {
             label: "Przybrzeżne (coastal)",
             data: seasons.map((s) => lookup(s, "coastal")),
-            backgroundColor: "rgba(34, 211, 238, 0.82)",
+            backgroundColor: "rgba(25, 109, 100, 0.82)",
             borderRadius: 5,
           },
           {
             label: "Pelagiczne (pelagic)",
             data: seasons.map((s) => lookup(s, "pelagic")),
-            backgroundColor: "rgba(167, 139, 250, 0.82)",
+            backgroundColor: "rgba(38, 84, 124, 0.82)",
             borderRadius: 5,
           },
         ],
@@ -549,7 +552,7 @@
         L.marker([gw.lat, gw.lng], {
           icon: L.divIcon({
             className: "",
-            html: `<div style="width:11px;height:11px;background:#f59e0b;transform:rotate(45deg);border:1.5px solid #fff3c4;"></div>`,
+            html: `<div style="width:11px;height:11px;background:#e09f3e;transform:rotate(45deg);border:1.5px solid #fff8e6;box-shadow:0 1px 4px rgba(0,0,0,0.4);"></div>`,
             iconSize: [11, 11],
             iconAnchor: [5, 5],
           }),
@@ -562,13 +565,13 @@
       turtles.forEach((t) => {
         if (t.release_lat == null || t.release_lng == null) return;
         bounds.push([t.release_lat, t.release_lng]);
-        const col = t.species === "Green" ? "#10b981" : "#22d3ee";
+        const col = t.species === "Green" ? "#3ca37c" : "#e07a5f";
         L.circleMarker([t.release_lat, t.release_lng], {
           radius: 6,
-          color: "#041220",
+          color: "#faf6ed",
           weight: 1.5,
           fillColor: col,
-          fillOpacity: 0.9,
+          fillOpacity: 0.92,
         })
           .bindPopup(`<strong>${safeHtml(t.name)}</strong> (${safeHtml(t.species)})<br/>Wyspa: ${safeHtml(SITE_LABELS[t.location] || t.location)}<br/>Nurkowań: ${fmtInt(t.dive_rows)}<br/>Maks. głęb.: ${fmtNum(t.max_maxdepth_m, 1)} m`)
           .addTo(layer);
@@ -576,9 +579,9 @@
 
       if (bounds.length) map.fitBounds(bounds, { padding: [30, 30] });
       $("overview-map-legend").innerHTML = `
-        <span class="legend-item"><span class="legend-diamond" style="background:#f59e0b"></span> Bramka LoRaWAN (14)</span>
-        <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span> Green turtle (Chelonia mydas)</span>
-        <span class="legend-item"><span class="legend-swatch" style="background:#22d3ee"></span> Hawksbill turtle (Eretmochelys imbricata)</span>
+        <span class="legend-item"><span class="legend-diamond" style="background:#e09f3e"></span> Bramka LoRaWAN (14)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#3ca37c"></span> Green turtle (Chelonia mydas)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#e07a5f"></span> Hawksbill turtle (Eretmochelys imbricata)</span>
       `;
     } else {
       const data = await apiGet("/api/med/tracks?max_points=1400");
@@ -767,7 +770,7 @@
         areaD += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
       }
       lastX = x;
-      dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#22d3ee" stroke="#041524" stroke-width="1.2"><title>t=${i * tstep}s · ${v.toFixed(2)} m</title></circle>`;
+      dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="#e9b96a" stroke="#091823" stroke-width="1.3"><title>t=${i * tstep}s · ${v.toFixed(2)} m</title></circle>`;
     });
     areaD += ` L ${lastX.toFixed(1)} ${padT} Z`;
 
@@ -777,21 +780,21 @@
     for (let s = 0; s <= steps; s++) {
       const dv = (maxD * s) / steps;
       const y = yOf(dv);
-      grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(147,173,198,0.16)" stroke-dasharray="${s === 0 ? "" : "3,4"}" />`;
-      grid += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#93adc6" font-size="11" font-family="ui-monospace,monospace">${dv.toFixed(1)} m</text>`;
+      grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(244,239,228,0.14)" stroke-dasharray="${s === 0 ? "" : "3,4"}" />`;
+      grid += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="rgba(244,239,228,0.72)" font-size="11" font-family="'SF Mono',ui-monospace,monospace">${dv.toFixed(1)} m</text>`;
     }
 
     // X ticks
     let xTicks = "";
     for (let i = 0; i < n; i += 4) {
       const x = xOf(i);
-      xTicks += `<text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#64829e" font-size="10.5" font-family="ui-monospace,monospace">${Math.round(i * tstep)}s</text>`;
+      xTicks += `<text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="rgba(244,239,228,0.58)" font-size="10.5" font-family="'SF Mono',ui-monospace,monospace">${Math.round(i * tstep)}s</text>`;
     }
 
     const avgY = d.avgdepth_m != null ? yOf(d.avgdepth_m) : null;
     const avgLine = avgY != null
-      ? `<line x1="${padL}" y1="${avgY.toFixed(1)}" x2="${W - padR}" y2="${avgY.toFixed(1)}" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="6,4" />
-         <text x="${W - padR - 4}" y="${(avgY - 4).toFixed(1)}" text-anchor="end" fill="#fcd34d" font-size="10.5" font-family="ui-monospace,monospace">avg ${Number(d.avgdepth_m).toFixed(2)} m</text>`
+      ? `<line x1="${padL}" y1="${avgY.toFixed(1)}" x2="${W - padR}" y2="${avgY.toFixed(1)}" stroke="#e9b96a" stroke-width="1.3" stroke-dasharray="6,4" />
+         <text x="${W - padR - 4}" y="${(avgY - 4).toFixed(1)}" text-anchor="end" fill="#f4d39b" font-size="10.5" font-family="'SF Mono',ui-monospace,monospace">avg ${Number(d.avgdepth_m).toFixed(2)} m</text>`
       : "";
 
     const preLbl = d.tsurf_pre_s != null ? `powierzchnia przed: ${Math.round(d.tsurf_pre_s)}s` : "";
@@ -801,19 +804,19 @@
       <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
         <defs>
           <linearGradient id="oceanFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.34" />
-            <stop offset="100%" stop-color="#0284c7" stop-opacity="0.06" />
+            <stop offset="0%" stop-color="#8ecae6" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#196d64" stop-opacity="0.10" />
           </linearGradient>
         </defs>
         ${grid}
-        <text x="${padL + 6}" y="${padT - 8}" fill="#22d3ee" font-size="10.5" font-family="ui-monospace,monospace">0 m — powierzchnia wody ${preLbl ? "· " + preLbl : ""} ${postLbl ? "· " + postLbl : ""}</text>
+        <text x="${padL + 6}" y="${padT - 8}" fill="#e9b96a" font-size="10.5" font-family="'SF Mono',ui-monospace,monospace">0 m — powierzchnia wody ${preLbl ? "· " + preLbl : ""} ${postLbl ? "· " + postLbl : ""}</text>
         <path d="${areaD}" fill="url(#oceanFill)" />
-        <path d="${pathD}" fill="none" stroke="#22d3ee" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+        <path d="${pathD}" fill="none" stroke="#8ecae6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
         ${avgLine}
         ${dots}
         ${xTicks}
-        <text x="${W / 2}" y="${H - 2}" text-anchor="middle" fill="#64829e" font-size="10" font-family="ui-monospace,monospace"></text>
-        <text x="${W - padR}" y="${padT - 8}" text-anchor="end" fill="#64829e" font-size="10.5" font-family="ui-monospace,monospace">krok: ${tstep}s · profil ~${Math.round(totalT)}s</text>
+        <text x="${W / 2}" y="${H - 2}" text-anchor="middle" fill="rgba(244,239,228,0.5)" font-size="10" font-family="'SF Mono',ui-monospace,monospace"></text>
+        <text x="${W - padR}" y="${padT - 8}" text-anchor="end" fill="rgba(244,239,228,0.62)" font-size="10.5" font-family="'SF Mono',ui-monospace,monospace">krok: ${tstep}s · profil ~${Math.round(totalT)}s</text>
       </svg>
     `;
   }
@@ -829,11 +832,11 @@
           {
             label: "Maks. głębokość [m]",
             data: items.map((d) => d.maxdepth_m),
-            borderColor: "#22d3ee",
-            backgroundColor: "rgba(34, 211, 238, 0.14)",
+            borderColor: "#196d64",
+            backgroundColor: "rgba(25, 109, 100, 0.12)",
             pointRadius: 3.5,
             pointHoverRadius: 6,
-            pointBackgroundColor: items.map((d) => TOD_COLORS[d.time_of_day] || "#22d3ee"),
+            pointBackgroundColor: items.map((d) => TOD_COLORS[d.time_of_day] || "#196d64"),
             fill: "start",
             tension: 0.2,
             yAxisID: "y",
@@ -841,7 +844,7 @@
           {
             label: "Temperatura [°C]",
             data: items.map((d) => d.temp_c),
-            borderColor: "#fb7185",
+            borderColor: "#c85a32",
             pointRadius: 0,
             borderWidth: 1.6,
             tension: 0.25,
@@ -897,8 +900,8 @@
           {
             label: "Liczba nurkowań",
             data: hourly.map((h) => h.count),
-            backgroundColor: "rgba(34, 211, 238, 0.35)",
-            borderColor: "rgba(34, 211, 238, 0.8)",
+            backgroundColor: "rgba(38, 84, 124, 0.28)",
+            borderColor: "rgba(38, 84, 124, 0.78)",
             borderWidth: 1,
             yAxisID: "y",
           },
@@ -906,8 +909,8 @@
             label: "Śr. głębokość [m]",
             type: "line",
             data: hourly.map((h) => h.mean_depth),
-            borderColor: "#f59e0b",
-            backgroundColor: "#f59e0b",
+            borderColor: "#c85a32",
+            backgroundColor: "#c85a32",
             tension: 0.35,
             yAxisID: "y1",
           },
@@ -1062,9 +1065,9 @@
     const bounds = [];
     presence.forEach((p) => {
       bounds.push([p.lat, p.lon]);
-      let col = "#22d3ee";
-      if (colorBy === "habitat") col = p.habitat === "coastal" ? "#22d3ee" : "#a78bfa";
-      else if (colorBy === "tag_id") col = tagColorMap[p.tag_id] || "#22d3ee";
+      let col = "#5ec2b7";
+      if (colorBy === "habitat") col = p.habitat === "coastal" ? "#5ec2b7" : "#e9b96a";
+      else if (colorBy === "tag_id") col = tagColorMap[p.tag_id] || "#5ec2b7";
       else if (isNumeric && p[colorBy] != null) col = colorRamp(p[colorBy], vmin, vmax);
 
       L.circleMarker([p.lat, p.lon], {
@@ -1095,8 +1098,8 @@
     // Legend
     if (colorBy === "habitat") {
       $("med-map-legend").innerHTML = `
-        <span class="legend-item"><span class="legend-swatch" style="background:#22d3ee"></span> Coastal (przybrzeżne)</span>
-        <span class="legend-item"><span class="legend-swatch" style="background:#a78bfa"></span> Pelagic (pelagiczne)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#5ec2b7"></span> Coastal (przybrzeżne)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#e9b96a"></span> Pelagic (pelagiczne)</span>
         ${incAbs ? `<span class="legend-item"><span class="legend-swatch" style="background:#64748b"></span> Absence (tło)</span>` : ""}
       `;
     } else if (colorBy === "tag_id") {
@@ -1131,15 +1134,15 @@
       {
         label: "Presence (śr.)",
         data: toPts(g.presence && g.presence[vkey] && g.presence[vkey].mean),
-        borderColor: "#22d3ee",
-        backgroundColor: "#22d3ee",
+        borderColor: "#26547c",
+        backgroundColor: "#26547c",
         borderWidth: 2.3,
         tension: 0.25,
       },
       {
         label: "Absence (śr.)",
         data: toPts(g.absence && g.absence[vkey] && g.absence[vkey].mean),
-        borderColor: "#64748b",
+        borderColor: "#7c8c96",
         borderDash: [5, 4],
         borderWidth: 1.8,
         tension: 0.25,
@@ -1147,15 +1150,15 @@
       {
         label: "Coastal (śr.)",
         data: toPts(g.coastal && g.coastal[vkey] && g.coastal[vkey].mean),
-        borderColor: "#10b981",
-        borderWidth: 1.8,
+        borderColor: "#196d64",
+        borderWidth: 1.9,
         tension: 0.25,
       },
       {
         label: "Pelagic (śr.)",
         data: toPts(g.pelagic && g.pelagic[vkey] && g.pelagic[vkey].mean),
-        borderColor: "#a78bfa",
-        borderWidth: 1.8,
+        borderColor: "#6d597a",
+        borderWidth: 1.9,
         tension: 0.25,
       },
     ];
@@ -1164,8 +1167,8 @@
       datasets.push({
         label: `Wybrany punkt (${state.medSelectedPoint.tag_id})`,
         data: toPts(state.medSelectedPoint.profile[vkey]),
-        borderColor: "#f59e0b",
-        backgroundColor: "#f59e0b",
+        borderColor: "#c85a32",
+        backgroundColor: "#c85a32",
         borderWidth: 2.5,
         pointRadius: 4,
         tension: 0.2,
@@ -1213,7 +1216,7 @@
         const cpCls = cp == null ? "" : cp < 0.05 ? "badge-ok" : "badge-warn";
         const cpTxt = cp != null ? `<span class="badge-tag ${cpCls}" title="N=${r.n_turtles || 0} żółwi, t=${fmtNum(r.cluster_t, 2)}">${fmtP(cp)}</span>` : "—";
         return `<tr>
-          <td style="font-family:inherit;color:#e6f1fb">${safeHtml(r.label)}</td>
+          <td style="font-family:inherit;color:#10212b;font-weight:600">${safeHtml(r.label)}</td>
           <td>${fmtNum(r.mean_a, 3)}</td>
           <td>${fmtNum(r.mean_b, 3)}</td>
           <td>${fmtNum(r.welch_t, 2)}</td>
@@ -1321,7 +1324,7 @@
         const m = mode === "rf_presence" ? rfPres : rfHab;
         prob = evalRandomForest(m, vals);
         chartVals = (m.feature_importances || []).map((x) => Number((x * 100).toFixed(2)));
-        chartColors = chartVals.map(() => (mode === "rf_habitat" ? "rgba(16,185,129,0.82)" : "rgba(34,211,238,0.82)"));
+        chartColors = chartVals.map(() => (mode === "rf_habitat" ? "rgba(25,109,100,0.85)" : "rgba(38,84,124,0.85)"));
         chartLabel = "Ważność cechy [%]";
         $("ml-prob-label").textContent = `Szacowane P(${m.positive_label})`;
         $("ml-contrib-title").textContent = "Globalna ważność cech (Random Forest Gini [%])";
@@ -1335,7 +1338,7 @@
           chartVals.push(Number(c.toFixed(4)));
         }
         prob = 1 / (1 + Math.exp(-z));
-        chartColors = chartVals.map((c) => (c >= 0 ? "rgba(16,185,129,0.8)" : "rgba(251,113,133,0.8)"));
+        chartColors = chartVals.map((c) => (c >= 0 ? "rgba(25,109,100,0.84)" : "rgba(200,90,50,0.84)"));
         chartLabel = "Wkład (w · z)";
         $("ml-prob-label").textContent = "Szacowane P(Presence)";
         $("ml-contrib-title").textContent = "Wkład poszczególnych cech (w · z-score)";
@@ -1400,7 +1403,7 @@
       L.marker([gw.lat, gw.lng], {
         icon: L.divIcon({
           className: "",
-          html: `<div style="width:12px;height:12px;background:#f59e0b;transform:rotate(45deg);border:1.5px solid #fff3c4;"></div>`,
+          html: `<div style="width:12px;height:12px;background:#e09f3e;transform:rotate(45deg);border:1.5px solid #fff8e6;box-shadow:0 1px 4px rgba(0,0,0,0.4);"></div>`,
           iconSize: [12, 12],
           iconAnchor: [6, 6],
         }),
@@ -1413,10 +1416,10 @@
       if (locFilter !== "all" && t.location !== locFilter) return;
       if (t.release_lat == null || t.release_lng == null) return;
       bounds.push([t.release_lat, t.release_lng]);
-      const col = t.species === "Green" ? "#10b981" : "#22d3ee";
+      const col = t.species === "Green" ? "#3ca37c" : "#e07a5f";
       L.circleMarker([t.release_lat, t.release_lng], {
         radius: 5.5,
-        color: "#041524",
+        color: "#faf6ed",
         weight: 1.5,
         fillColor: col,
         fillOpacity: 0.9,
@@ -1441,7 +1444,7 @@
     datasets.push({
       label: "Próg awarii 3,60 V",
       data: [{ x: 0, y: 3.6 }, { x: maxLen, y: 3.6 }],
-      borderColor: "#fb7185",
+      borderColor: "#c85a32",
       borderDash: [6, 5],
       borderWidth: 1.5,
       pointRadius: 0,
@@ -1511,7 +1514,7 @@
         const pct = r.msg_loss_pct;
         const cls = pct == null ? "" : pct > 75 ? "badge-bad" : pct > 40 ? "badge-warn" : "badge-ok";
         return `<tr>
-          <td style="color:#22d3ee">${safeHtml(r.name)}</td>
+          <td style="color:#196d64;font-weight:600">${safeHtml(r.name)}</td>
           <td>${safeHtml(SITE_LABELS[r.location] || r.location)}</td>
           <td>${safeHtml(r.species)}</td>
           <td>${fmtInt(r.msg_count)}</td>
@@ -1633,6 +1636,40 @@
     document.querySelectorAll(".area-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchArea(btn.dataset.area));
     });
+    document.querySelectorAll(".portal-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchArea(btn.dataset.storyArea);
+        const target = $("main-content");
+        if (target && target.scrollIntoView) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+    const heroBtn = $("hero-whale-play");
+    const heroAudio = $("hero-whale-audio");
+    if (heroBtn && heroAudio) {
+      heroBtn.addEventListener("click", () => {
+        if (!heroAudio.getAttribute("src")) {
+          heroAudio.setAttribute("src", resolveAudioUrl("triton_humpback"));
+        }
+        if (heroAudio.paused) {
+          heroAudio.play().catch(() => {});
+          heroBtn.classList.add("playing");
+          $("hero-whale-icon").textContent = "❚❚";
+          $("hero-whale-label").textContent = "Odtwarzanie pieśni…";
+        } else {
+          heroAudio.pause();
+          heroBtn.classList.remove("playing");
+          $("hero-whale-icon").textContent = "▶";
+          $("hero-whale-label").textContent = "Posłuchaj humbaka";
+        }
+      });
+      heroAudio.addEventListener("ended", () => {
+        heroBtn.classList.remove("playing");
+        $("hero-whale-icon").textContent = "▶";
+        $("hero-whale-label").textContent = "Posłuchaj humbaka";
+      });
+    }
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });

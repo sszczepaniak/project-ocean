@@ -5,7 +5,7 @@
   window.ProjectOceanModules = window.ProjectOceanModules || {};
 
   const LABEL_PALETTE = [
-    "#22d3ee", "#10b981", "#f59e0b", "#fb7185", "#a78bfa", "#38bdf8", "#f97316", "#34d399",
+    "#196d64", "#c85a32", "#26547c", "#b88428", "#6d597a", "#3d857d", "#d4764e", "#4a6fa5",
   ];
 
   const state = {
@@ -184,17 +184,17 @@
       const x = padL + (i / bins.length) * pw;
       const yTop = midY - ((b.max || 0) / peakMax) * (ph * 0.46);
       const yBot = midY - ((b.min || 0) / peakMax) * (ph * 0.46);
-      ctx.fillStyle = "rgba(34, 211, 238, 0.45)";
+      ctx.fillStyle = "rgba(98, 182, 203, 0.42)";
       ctx.fillRect(x, yTop, barW, Math.max(1, yBot - yTop));
 
       const rmsH = ((b.rms || 0) / peakMax) * (ph * 0.46);
-      ctx.fillStyle = "rgba(16, 185, 129, 0.85)";
+      ctx.fillStyle = "rgba(233, 185, 106, 0.9)";
       ctx.fillRect(x, midY - rmsH, barW, Math.max(1, rmsH * 2));
     });
 
     // Axes labels
-    ctx.fillStyle = "#93adc6";
-    ctx.font = "10.5px ui-monospace, monospace";
+    ctx.fillStyle = "rgba(244, 239, 228, 0.72)";
+    ctx.font = "10.5px 'SF Mono', ui-monospace, monospace";
     ctx.fillText(`+${peakMax.toFixed(2)}`, 4, padT + 10);
     ctx.fillText("0.00", 10, midY + 4);
     ctx.fillText(`-${peakMax.toFixed(2)}`, 4, padT + ph);
@@ -209,14 +209,14 @@
   }
 
   function specColor(norm) {
-    // 0..1 -> deep navy -> cyan -> emerald -> amber -> bright yellow
+    // 0..1 -> pelagic midnight -> slate blue -> muted teal -> warm amber gold -> cream
     const t = Math.max(0, Math.min(1, norm));
     const stops = [
-      [4, 16, 29],
-      [14, 116, 144],
-      [16, 185, 129],
-      [245, 158, 11],
-      [254, 240, 138],
+      [11, 26, 38],
+      [27, 73, 101],
+      [61, 126, 166],
+      [224, 159, 62],
+      [255, 243, 176],
     ];
     const x = t * (stops.length - 1);
     const i = Math.min(stops.length - 2, Math.floor(x));
@@ -274,11 +274,11 @@
     }
 
     // Border & labels
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+    ctx.strokeStyle = "rgba(244, 239, 228, 0.25)";
     ctx.strokeRect(padL, padT, pw, ph);
 
-    ctx.fillStyle = "#93adc6";
-    ctx.font = "10.5px ui-monospace, monospace";
+    ctx.fillStyle = "rgba(244, 239, 228, 0.78)";
+    ctx.font = "10.5px 'SF Mono', ui-monospace, monospace";
     const maxF = freqs[freqs.length - 1] || 0;
     for (let k = 0; k <= 4; k++) {
       const fHz = (k / 4) * maxF;
@@ -322,7 +322,7 @@
         const cls = sc >= 0.8 ? "badge-ok" : sc >= 0.5 ? "badge-warn" : "badge-bad";
         return `<tr>
           <td>${fmtNum(it.time_s, 2)}</td>
-          <td style="color:#22d3ee">${safeHtml(it.label)}</td>
+          <td style="color:#196d64;font-weight:600">${safeHtml(it.label)}</td>
           <td><span class="badge-tag ${cls}">${fmtNum(sc, 3)}</span></td>
         </tr>`;
       })
@@ -367,7 +367,7 @@
     tbody.innerHTML = pgdfFiles
       .map(
         (f) => `<tr class="clickable-row" data-pgdf-id="${safeHtml(f.id)}">
-          <td style="color:#22d3ee">${safeHtml(f.name)}</td>
+          <td style="color:#196d64;font-weight:600">${safeHtml(f.name)}</td>
           <td>${safeHtml(f.module_type || "—")}</td>
           <td>${safeHtml(f.stream_name || "—")}</td>
           <td>${fmtInt(f.n_objects)}</td>
@@ -458,7 +458,7 @@
       const col = colorRamp(Number(s.depth_m || 0), minD, maxD);
       L.circleMarker([s.lat, s.lon], {
         radius: 5,
-        color: "#041220",
+        color: "#faf6ed",
         weight: 1.2,
         fillColor: col,
         fillOpacity: 0.9,
