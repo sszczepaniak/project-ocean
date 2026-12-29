@@ -6,7 +6,7 @@
   <title>Project Ocean — Zintegrowane Obserwatorium Oceaniczne</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23050f1b' stroke='%2322d3ee' stroke-width='2.5'/%3E%3Cpath d='M5 17c3-4 6-4 9 0s6 4 9 0 4-2 4-2' fill='none' stroke='%2322d3ee' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='10' r='2.4' fill='%23f59e0b'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./vendor/leaflet.css" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=20261229c" />
 </head>
 <body>
   <header class="topbar">
@@ -109,13 +109,23 @@
     <!-- TAB 1: OVERVIEW -->
     <section id="tab-overview" class="tab-panel active">
       <div class="story-callout">
-        <strong>Jak to czytać?</strong> To żywy atlas telemetryczny zbudowany na rzeczywistych pomiarach z dwóch oceanów: miniaturowe bio-loggery LoRaWAN śledziły 37 młodych żółwi na 4 tropikalnych wyspach SWIO, a satelity mapowały 7 żółwi <em>Caretta caretta</em> na Adriatyku i Morzu Jońskim.
+        <strong>Jak to czytać?</strong> To żywy atlas zbudowany na prawdziwych pomiarach z dwóch oceanów: w <span class="term" tabindex="0" data-tip="SWIO (South-West Indian Ocean) — południowo-zachodni Ocean Indyjski, między Afryką a Madagaskarem. Znajdują się tam tropikalne wyspy Aldabra, Europa, Mayotte i Réunion.">SWIO</span> miniaturowe nadajniki <span class="term" tabindex="0" data-tip="LoRaWAN — energooszczędna sieć radiowa dalekiego zasięgu. Gdy żółw wynurza się zaczerpnąć powietrza, mały nadajnik na skorupie wysyła dane do anteny na wyspie.">LoRaWAN</span> śledziły 37 młodych żółwi zielonych i szylkretowych, a satelity mapowały wędrówki 7 żółwi karetta (<span class="term" tabindex="0" data-tip="Caretta caretta (żółw karetta) — gatunek dużego żółwia morskiego występujący m.in. w Morzu Śródziemnym."><em>Caretta caretta</em></span>) po Adriatyku i Morzu Jońskim.
       </div>
+      <details class="glossary-drawer">
+        <summary>Słowniczek pojęć — żółwie morskie i dane z oceanu</summary>
+        <div class="glossary-grid">
+          <div class="glossary-item"><strong>SWIO</strong>Południowo-zachodni Ocean Indyjski (wyspy Aldabra, Europa, Mayotte, Réunion) — obszar badań nad młodymi żółwiami.</div>
+          <div class="glossary-item"><strong>LoRaWAN / Bio-logger</strong>Miniaturowa „czarna skrzynka” z radiem na skorupie żółwia. Zapisuje głębokość i temperaturę, a po wynurzeniu wysyła paczki danych do stacji na wyspie.</div>
+          <div class="glossary-item"><strong>Caretta caretta (żółw karetta)</strong>Jeden z głównych gatunków żółwi morskich w Morzu Śródziemnym — na mapach oznaczany na podstawie pozycji satelitarnych (GPS/Argos).</div>
+          <div class="glossary-item"><strong>CCL (długość pancerza)</strong>Mierzona po krzywiźnie skorupy długość żółwia w centymetrach — wskaźnik wieku i wielkości osobnika.</div>
+          <div class="glossary-item"><strong>Przybrzeżne vs Pelagiczne</strong><em>Coastal</em> (przybrzeżne) to płytkie wody blisko lądu i raf; <em>pelagic</em> (pelagiczne) to głębokie, otwarte morze.</div>
+        </div>
+      </details>
       <div class="kpi-grid" id="overview-kpis">
         <div class="kpi-card"><div class="kpi-label">Nurkowania SWIO</div><div class="kpi-value" id="kpi-dives">—</div><div class="kpi-meta" id="kpi-dives-meta">Ocean Indyjski</div></div>
-        <div class="kpi-card"><div class="kpi-label">Żółwie z tagami IoT</div><div class="kpi-value" id="kpi-turtles">—</div><div class="kpi-meta" id="kpi-turtles-meta">Green &amp; Hawksbill</div></div>
-        <div class="kpi-card"><div class="kpi-label">Bramki LoRaWAN</div><div class="kpi-value" id="kpi-gateways">—</div><div class="kpi-meta">4 wyspy SWIO</div></div>
-        <div class="kpi-card"><div class="kpi-label">Fixy Caretta caretta</div><div class="kpi-value" id="kpi-med-pres">—</div><div class="kpi-meta" id="kpi-med-meta">Morze Śródziemne</div></div>
+        <div class="kpi-card"><div class="kpi-label">Żółwie z nadajnikami</div><div class="kpi-value" id="kpi-turtles">—</div><div class="kpi-meta" id="kpi-turtles-meta">Zielone i szylkretowe</div></div>
+        <div class="kpi-card"><div class="kpi-label">Stacje odbiorcze (LoRaWAN)</div><div class="kpi-value" id="kpi-gateways">—</div><div class="kpi-meta">4 wyspy SWIO</div></div>
+        <div class="kpi-card"><div class="kpi-label">Pozycje GPS (Caretta caretta)</div><div class="kpi-value" id="kpi-med-pres">—</div><div class="kpi-meta" id="kpi-med-meta">Morze Śródziemne</div></div>
         <div class="kpi-card"><div class="kpi-label">Maks. głębokość SWIO</div><div class="kpi-value" id="kpi-max-depth">—</div><div class="kpi-meta" id="kpi-temp-meta">Śr. temp. —</div></div>
       </div>
 
@@ -124,7 +134,7 @@
           <div class="card-header">
             <div>
               <h2>Mapa Globalna Obserwacji</h2>
-              <p class="card-sub">Przełączaj między siecią bio-loggerów SWIO (Ifremer/CNRS) a telemetrią satelitarną z Morza Śródziemnego (CMCC)</p>
+              <p class="card-sub">Przełączaj między siecią rejestratorów SWIO (Ifremer/CNRS) a pozycjami satelitarnymi z Morza Śródziemnego (CMCC)</p>
             </div>
             <div class="btn-group">
               <button class="pill-btn active" id="ov-region-swio">SWIO (Ocean Indyjski)</button>
@@ -138,8 +148,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Nurkowania i utrata pakietów</h3>
-              <p class="card-sub">Porównanie wysp SWIO (Europa, Mayotte, Aldabra, Réunion)</p>
+              <h3>Nurkowania i utracone sygnały</h3>
+              <p class="card-sub">Porównanie wysp SWIO — ile danych dotarło do anten na lądzie</p>
             </div>
           </div>
           <div class="chart-box"><canvas id="chart-ov-sites"></canvas></div>
@@ -148,8 +158,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Biometria młodych żółwi SWIO</h3>
-              <p class="card-sub">Masa [kg] vs długość pancerza [cm] (CCL)</p>
+              <h3>Wielkość młodych żółwi SWIO</h3>
+              <p class="card-sub">Masa [kg] vs długość zakrzywiona pancerza [cm] (<span class="term" tabindex="0" data-tip="CCL (Curved Carapace Length) — długość pancerza żółwia mierzona elastyczną miarką po jego wypukłej krzywiźnie.">CCL</span>)</p>
             </div>
           </div>
           <div class="chart-box"><canvas id="chart-ov-bio"></canvas></div>
@@ -158,8 +168,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Sezonowość Caretta caretta</h3>
-              <p class="card-sub">Siedliska przybrzeżne (coastal) vs pelagiczne (pelagic)</p>
+              <h3>Pory roku u żółwi Caretta caretta</h3>
+              <p class="card-sub">Wody przybrzeżne (<span class="term" tabindex="0" data-tip="Coastal — płytkie wody blisko wybrzeża, gdzie żółwie często żerują przy dnie.">coastal</span>) vs otwarte morze (<span class="term" tabindex="0" data-tip="Pelagic — głębokie, otwarte morze z dala od brzegu.">pelagic</span>)</p>
             </div>
           </div>
           <div class="chart-box"><canvas id="chart-ov-med-season"></canvas></div>
@@ -169,6 +179,9 @@
 
     <!-- TAB 2: SWIO DIVE PROFILER -->
     <section id="tab-dives" class="tab-panel">
+      <div class="story-callout">
+        <strong>Jak czytać profil nurkowania?</strong> To zapis z „czarnej skrzynki” na skorupie żółwia — linia pokazuje, jak głęboko schodził w trakcie jednego oddechu (20 pomiarów). Płaskie dno zwykle oznacza odpoczynek na rafie, a zygzakowaty kształt — aktywne poszukiwanie pożywienia.
+      </div>
       <div class="filter-bar">
         <label class="ctrl">
           <span>Wyspa SWIO</span>
@@ -209,7 +222,7 @@
         <div class="ctrl-actions">
           <button class="pill-btn" data-jump="depth_desc">Najgłębsze</button>
           <button class="pill-btn" data-jump="duration_desc">Najdłuższe</button>
-          <button class="pill-btn" data-jump="variability_desc">Najzmienniejsze</button>
+          <button class="pill-btn" data-jump="variability_desc">Najbardziej złożone</button>
         </div>
       </div>
 
@@ -239,7 +252,7 @@
           <div class="dive-meta-side">
             <div class="badge-grid" id="dive-badges"></div>
             <div class="histo-block">
-              <div class="mini-title">Rozkład czasu na przedziałach głębokości (diveDeepHisto)</div>
+              <div class="mini-title">Ile czasu żółw spędził na danej głębokości</div>
               <div id="dive-histo-bars" class="histo-bars"></div>
             </div>
           </div>
@@ -260,7 +273,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Rytm dobowy (UTC)</h3>
+              <h3>Rytm dobowy (<span class="term" tabindex="0" data-tip="UTC — uniwersalny czas światowy (dla wysp SWIO czas lokalny jest o 3–4 godziny późniejszy niż UTC).">czas uniwersalny UTC</span>)</h3>
               <p class="card-sub">Liczba nurkowań oraz średnia głębokość w ujęciu 24h</p>
             </div>
           </div>
@@ -271,7 +284,7 @@
           <div class="card-header">
             <div>
               <h3>Głębokość vs Czas trwania</h3>
-              <p class="card-sub">Kolorowane według pory dnia (time_of_day)</p>
+              <p class="card-sub">Kolory oznaczają porę dnia — sprawdź, czy nocne nurkowania trwają dłużej</p>
             </div>
           </div>
           <div class="chart-box"><canvas id="chart-dive-scatter"></canvas></div>
@@ -281,6 +294,22 @@
 
     <!-- TAB 3: MEDITERRANEAN HABITAT -->
     <section id="tab-habitat" class="tab-panel">
+      <div class="story-callout">
+        <strong>O co chodzi w tej zakładce?</strong> Porównujemy miejsca, które żółwie <em>naprawdę odwiedziły</em> (<span class="term" tabindex="0" data-tip="Presence (obecność) — prawdziwa lokalizacja żółwia odczytana z satelity. Absence (tło) — pobliski punkt wylosowany dla porównania warunków wody.">presence</span>), z sąsiednimi punktami wody wybranymi dla porównania (<em>absence</em>), a także życie przy brzegu (<span class="term" tabindex="0" data-tip="Coastal — płytkie wody blisko brzegu. Pelagic — głębokie, otwarte morze.">coastal</span>) z otwartym morzem (<em>pelagic</em>). Niżej możesz suwakami sprawdzić, jak model AI ocenia atrakcyjność takich warunków dla żółwia.
+      </div>
+      <details class="glossary-drawer">
+        <summary>Słowniczek pojęć — środowisko morskie, statystyka i AI</summary>
+        <div class="glossary-grid">
+          <div class="glossary-item"><strong>Presence vs Absence</strong><em>Presence</em> to miejsca odwiedzone przez żółwia. <em>Absence</em> to pobliskie punkty tła (4–7 km dalej), dzięki którym sprawdzamy, czy żółw wybiera konkretną wodę.</div>
+          <div class="glossary-item"><strong>Coastal vs Pelagic</strong>Siedliska <em>przybrzeżne</em> (płytkie, blisko lądu) vs <em>pelagiczne</em> (głębokie, otwarte morze).</div>
+          <div class="glossary-item"><strong>PSU (zasolenie)</strong>Praktyczna jednostka zasolenia — w przybliżeniu liczba gramów soli w 1 kg wody morskiej (np. 38 PSU ≈ 3,8%).</div>
+          <div class="glossary-item"><strong>Test Welcha i Cohen d</strong><em>Test Welcha</em> sprawdza, czy różnica między średnimi nie jest przypadkowa. <em>Cohen d</em> mówi, jak duża jest ta różnica w praktyce (0,2 mała · 0,5 średnia · 0,8+ duża).</div>
+          <div class="glossary-item"><strong>p (Welch) vs p (klaster)</strong>Małe <em>p</em> (&lt; 0,05) oznacza istotną różnicę. Wersja <em>p (klaster)</em> jest uczciwsza, bo nie udaje, że tysiące punktów jednego żółwia to tysiące różnych zwierząt.</div>
+          <div class="glossary-item"><strong>Random Forest i Regresja Logistyczna</strong>Dwa modele uczenia maszynowego: <em>Random Forest</em> to głosowanie 25 „drzew decyzji”, a <em>Regresja Logistyczna</em> to prostszy model liniowy służący jako punkt odniesienia.</div>
+          <div class="glossary-item"><strong>GroupKFold (Leave-One-Turtle-Out)</strong>Uczciwy test modelu AI: uczymy go na 6 żółwiach i sprawdzamy na 7., którego nigdy wcześniej nie widział. Zapobiega „ściąganiu” na danych tego samego osobnika.</div>
+          <div class="glossary-item"><strong>AUC (0,5 – 1,0)</strong>Ocena trafności modelu AI: 0,50 oznacza zgadywanie jak rzut monetą, a 1,00 oznacza bezbłędne rozróżnianie klas.</div>
+        </div>
+      </details>
       <div class="filter-bar">
         <label class="ctrl ctrl-wide">
           <span>Żółw Caretta caretta (Tag ID)</span>
@@ -310,8 +339,8 @@
             <option value="habitat">Siedlisko</option>
             <option value="tag_id">Tag ID</option>
             <option value="temp_0m">Temperatura 0m [°C]</option>
-            <option value="sal_0m">Zasolenie 0m [PSU]</option>
-            <option value="surf_chl">Chlorofil pow.</option>
+            <option value="sal_0m">Zasolenie 0m [PSU — g soli/kg]</option>
+            <option value="surf_chl">Chlorofil pow. (ilość planktonu)</option>
             <option value="curr_0m">Prądy 0m [m/s]</option>
             <option value="depth_m">Głębokość dna [m]</option>
           </select>
@@ -338,7 +367,7 @@
           <div class="card-header">
             <div>
               <h3>Profil słupa wody (0–100 m)</h3>
-              <p class="card-sub">Porównanie średnich profili: Presence / Absence oraz Coastal / Pelagic</p>
+              <p class="card-sub">Jak zmienia się woda od powierzchni w głąb morza — porównanie miejsc odwiedzonych i tła</p>
             </div>
             <select id="med-prof-var" class="compact-select">
               <option value="temp">Temperatura [°C]</option>
@@ -358,8 +387,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Statystyki: Coastal vs Pelagic</h3>
-              <p class="card-sub">Test Welcha (t), wielkość efektu Cohena (d) oraz porównanie Presence vs Absence</p>
+              <h3>Statystyki: różnice między wodami</h3>
+              <p class="card-sub">Najedź na nagłówki, aby zobaczyć proste tłumaczenie testów statystycznych</p>
             </div>
             <div class="btn-group">
               <button class="pill-btn active" id="stat-mode-cp">Coastal vs Pelagic</button>
@@ -373,10 +402,10 @@
                   <th>Zmienna</th>
                   <th id="th-grp-a">Coastal</th>
                   <th id="th-grp-b">Pelagic</th>
-                  <th>t</th>
-                  <th>Cohen d</th>
-                  <th title="Test Welcha zakłada niezależność punktów (pseudoreplikacja)">p (Welch)</th>
-                  <th title="Test parowany na średnich per żółw (odporny na pseudoreplikację)">p (klaster)</th>
+                  <th><span class="term" tabindex="0" data-tip="Statystyka t mierzy, jak bardzo różnią się dwie grupy względem naturalnego rozrzutu danych.">t</span></th>
+                  <th><span class="term" tabindex="0" data-tip="Wielkość efektu Cohena d: ~0,2 mała różnica, ~0,5 średnia, 0,8+ duża różnica w praktyce.">Cohen d</span></th>
+                  <th><span class="term" tabindex="0" data-tip="Wartość p z testu Welcha — zakłada niezależność każdego punktu, więc przy wielu punktach tego samego żółwia bywa zbyt optymistyczna.">p (Welch)</span></th>
+                  <th><span class="term" tabindex="0" data-tip="Uczciwszy test parowany na średnich per żółw (odporny na powtarzanie punktów tego samego osobnika).">p (klaster)</span></th>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -387,8 +416,8 @@
         <div class="card card-span-2">
           <div class="card-header">
             <div>
-              <h3>Symulator Przydatności Siedliska (ML — Random Forest vs Regresja Logistyczna)</h3>
-              <p class="card-sub" id="ml-model-meta">Porównanie walidacji losowej (5-fold) z uczciwym Leave-One-Turtle-Out (GroupKFold, N=7)</p>
+              <h3>Symulator Przydatności Siedliska (<span class="term" tabindex="0" data-tip="Random Forest — model AI łączący głosowanie 25 drzew decyzji. Regresja Logistyczna — prostszy model liniowy jako punkt odniesienia.">AI: Random Forest vs Regresja</span>)</h3>
+              <p class="card-sub" id="ml-model-meta">Przesuwaj suwaki temperatury, zasolenia i prądów — porównujemy test losowy z uczciwym <span class="term" tabindex="0" data-tip="GroupKFold (Leave-One-Turtle-Out) — test na zupełnie nowym żółwiu, którego model nie widział podczas nauki.">Leave-One-Turtle-Out (N=7)</span></p>
             </div>
             <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
               <label class="ctrl" style="min-width:240px;">
@@ -428,6 +457,9 @@
 
     <!-- TAB 4: IOT TELEMETRY & GATEWAYS -->
     <section id="tab-telemetry" class="tab-panel">
+      <div class="story-callout">
+        <strong>Jak działają te nadajniki?</strong> Gdy żółw wynurza się zaczerpnąć powietrza, mały tag na jego skorupie wysyła krótką wiadomość radiową (<span class="term" tabindex="0" data-tip="LoRaWAN — bardzo energooszczędne radio dalekiego zasięgu używane w czujnikach terenowych.">LoRaWAN</span>) do anteny na wyspie. Spadek baterii poniżej <strong>3,60 V</strong> oznacza koniec pracy urządzenia. <span class="term" tabindex="0" data-tip="RSSI (Received Signal Strength Indicator) — siła sygnału radiowego w dBm. Im bliżej 0 (np. −75 dBm), tym mocniejszy sygnał niż −115 dBm.">RSSI</span> mierzy siłę sygnału, a <span class="term" tabindex="0" data-tip="SNR (Signal-to-Noise Ratio) — czystość sygnału względem szumu tła w dB. Dodatnia wartość oznacza czysty odbiór.">SNR</span> jego czystość względem szumu.
+      </div>
       <div class="filter-bar">
         <label class="ctrl">
           <span>Wyspa / sieć LoRaWAN</span>
@@ -476,8 +508,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Jakość łącza RF: RSSI vs SNR</h3>
-              <p class="card-sub">Próbka do 800 pakietów LoRaWAN z bieżącego filtra</p>
+              <h3>Jakość łącza radiowego: siła (<span class="term" tabindex="0" data-tip="RSSI — siła sygnału radiowego w dBm. Bliżej zera (np. −80) to silniejszy sygnał niż −120.">RSSI</span>) vs czystość (<span class="term" tabindex="0" data-tip="SNR — stosunek sygnału do szumu w dB. Wyższa wartość = czystszy odbiór danych z nadajnika.">SNR</span>)</h3>
+              <p class="card-sub">Próbka do 800 wiadomości radiowych z nadajników na skorupach</p>
             </div>
           </div>
           <div class="chart-box"><canvas id="chart-tel-rf"></canvas></div>
@@ -515,6 +547,9 @@
 
     <!-- TAB 5: DATA EXPLORER & EXPORT -->
     <section id="tab-explorer" class="tab-panel">
+      <div class="story-callout">
+        <strong>Surowe tabele źródłowe:</strong> Tutaj możesz obejrzeć i pobrać dane, które napędzają wszystkie wykresy atlasu. Skróty w kolumnach: <code>maxdepth_m</code> = maks. głębokość [m], <code>tdive_s</code> = czas nurkowania [s], <code>temp_c</code> = temperatura wody [°C], <code>surf_chl</code> = chlorofil (ilość mikroskopijnych glonów przy powierzchni).
+      </div>
       <div class="filter-bar">
         <label class="ctrl">
           <span>Zbiór danych</span>
@@ -562,32 +597,43 @@
     <!-- AREA 2: PROJECT CETI -->
     <section id="area-ceti" class="area-panel">
       <div class="story-callout">
-        <strong>Jak brzmi koda?</strong> Posłuchaj nagrań z Dominiki i spróbuj wystukać rytm kaszalota.
-        <a style="color:inherit;text-decoration:underline" href="https://sszczepaniak.github.io/project-ocean/codalab/">Otwórz CodaLab →</a>
+        <strong>Czy kaszaloty mają „samogłoski”?</strong> Kaszaloty rozmawiają krótkimi seriami kliknięć zwanymi <span class="term" tabindex="0" data-tip="Koda — charakterystyczna rytmiczna seria kliknięć kaszalota (trochę jak alfabet Morse’a), służąca do komunikacji w stadzie.">kodami</span> (np. <code>1+1+3</code>). Badacze z Project CETI odkryli, że barwa tych kliknięć przypomina dwie ludzkie „samogłoski” (<strong>a</strong> i <strong>i</strong>), a przejścia między sąsiednimi dźwiękami nazywa się <span class="term" tabindex="0" data-tip="Koartykulacja — płynny sposób, w jaki jeden dźwięk wpływa na brzmienie następnego (pary aa, ai, ia, ii).">koartykulacją</span>.
+        <a style="color:var(--coral);font-weight:600;text-decoration:underline;margin-left:6px" href="https://sszczepaniak.github.io/project-ocean/codalab/">Posłuchaj i wystukaj rytm w CodaLab →</a>
       </div>
+      <details class="glossary-drawer">
+        <summary>Słowniczek pojęć — język i kliknięcia kaszalotów (Project CETI)</summary>
+        <div class="glossary-grid">
+          <div class="glossary-item"><strong>Koda (coda)</strong>Krótka, rytmiczna seria kliknięć kaszalota — odpowiednik „frazy” w podwodnej komunikacji stada.</div>
+          <div class="glossary-item"><strong>Wzorzec rytmu (codatype, np. 1+1+3)</strong>Opisuje odstępy między kliknięciami w kodzie (podobnie jak krótkie i długie sygnały w alfabecie Morse’a).</div>
+          <div class="glossary-item"><strong>„Samogłoski” a i i</strong>Różnice w barwie (rezonansie) kliknięć przypominające samogłoski w ludzkiej mowie: <em>handv</em> to ocena człowieka, a <em>autov</em> ocena algorytmu.</div>
+          <div class="glossary-item"><strong>Koartykulacja (aa / ai / ia / ii)</strong>Sposób, w jaki dźwięki łączą się w następujących po sobie kodach lub kliknięciach.</div>
+          <div class="glossary-item"><strong>Formanty F1 / F2 [Hz]</strong>Dwa najsilniejsze „tony rezonansowe” słyszalne w kliknięciu — właśnie one odróżniają barwę <em>a</em> od <em>i</em>.</div>
+          <div class="glossary-item"><strong>WHAM / VampNet &amp; Whale Tag</strong><em>WHAM</em> to model AI uczący się generować i tłumaczyć sekwencje kliknięć. <em>Whale Tag</em> to wodoszczelny komputer nagrywający dźwięk na grzbiecie wieloryba.</div>
+        </div>
+      </details>
       <div class="kpi-grid" id="ceti-kpis">
-        <div class="kpi-card"><div class="kpi-label">Kody kaszalotów</div><div class="kpi-value" id="ceti-kpi-codas">—</div><div class="kpi-meta" id="ceti-kpi-codas-meta">coda-vowel-phonology</div></div>
-        <div class="kpi-card"><div class="kpi-label">Pary koartykulacji</div><div class="kpi-value" id="ceti-kpi-coart">—</div><div class="kpi-meta" id="ceti-kpi-coart-meta">aa / ai / ia / ii</div></div>
-        <div class="kpi-card"><div class="kpi-label">Osobniki (Whales)</div><div class="kpi-value" id="ceti-kpi-whales">—</div><div class="kpi-meta" id="ceti-kpi-whales-meta">Nazwane + unknown</div></div>
-        <div class="kpi-card"><div class="kpi-label">Typy kod (Codatypes)</div><div class="kpi-value" id="ceti-kpi-types">—</div><div class="kpi-meta">Wzorce rytmiczne kliknięć</div></div>
-        <div class="kpi-card"><div class="kpi-label">Śr. niezgodność auto-V</div><div class="kpi-value" id="ceti-kpi-mismatch">—</div><div class="kpi-meta" id="ceti-kpi-dur-meta">Śr. czas trwania —</div></div>
+        <div class="kpi-card"><div class="kpi-label">Sekwencje kliknięć (kody)</div><div class="kpi-value" id="ceti-kpi-codas">—</div><div class="kpi-meta" id="ceti-kpi-codas-meta">coda-vowel-phonology</div></div>
+        <div class="kpi-card"><div class="kpi-label">Przejścia dźwięków (koartykulacja)</div><div class="kpi-value" id="ceti-kpi-coart">—</div><div class="kpi-meta" id="ceti-kpi-coart-meta">aa / ai / ia / ii</div></div>
+        <div class="kpi-card"><div class="kpi-label">Nagrane kaszaloty</div><div class="kpi-value" id="ceti-kpi-whales">—</div><div class="kpi-meta" id="ceti-kpi-whales-meta">Nazwane + nieznane</div></div>
+        <div class="kpi-card"><div class="kpi-label">Wzorce rytmiczne (codatypes)</div><div class="kpi-value" id="ceti-kpi-types">—</div><div class="kpi-meta">Np. 1+1+3, 2+3</div></div>
+        <div class="kpi-card"><div class="kpi-label">Różnica człowiek vs AI</div><div class="kpi-value" id="ceti-kpi-mismatch">—</div><div class="kpi-meta" id="ceti-kpi-dur-meta">Śr. czas trwania —</div></div>
       </div>
 
       <div class="filter-bar">
         <label class="ctrl ctrl-wide">
-          <span>Osobnik (Whale)</span>
+          <span>Kaszalot (osobnik)</span>
           <select id="ceti-whale">
             <option value="all">Wszystkie osobniki</option>
           </select>
         </label>
         <label class="ctrl">
-          <span>Typ kody (Codatype)</span>
+          <span>Wzorzec rytmu (Codatype)</span>
           <select id="ceti-codatype">
             <option value="all">Wszystkie typy</option>
           </select>
         </label>
         <label class="ctrl">
-          <span>Samogłoska ręczna (handv)</span>
+          <span>Barwa — ocena badacza (handv)</span>
           <select id="ceti-handv">
             <option value="all">Wszystkie</option>
             <option value="a">a-vowel</option>
@@ -596,7 +642,7 @@
           </select>
         </label>
         <label class="ctrl">
-          <span>Auto-samogłoska (autov)</span>
+          <span>Barwa — ocena AI (autov)</span>
           <select id="ceti-autov">
             <option value="all">Wszystkie</option>
             <option value="a">a</option>
@@ -605,7 +651,7 @@
           </select>
         </label>
         <label class="ctrl">
-          <span>Koartykulacja</span>
+          <span>Przejście (koartykulacja)</span>
           <select id="ceti-coart">
             <option value="all">Wszystkie (aa/ai/ia/ii)</option>
             <option value="aa">aa</option>
@@ -619,7 +665,7 @@
           <select id="ceti-sort">
             <option value="codanum_asc">Nr kody (rosnąco)</option>
             <option value="duration_desc">Czas trwania (malejąco)</option>
-            <option value="mismatch_desc">Niezgodność % (malejąco)</option>
+            <option value="mismatch_desc">Różnica badacz/AI %</option>
           </select>
         </label>
       </div>
@@ -628,8 +674,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Kody wg osobnika i samogłoski</h3>
-              <p class="card-sub">Rozkład kategorii samogłoskowych (a / i / unknown) dla osobników</p>
+              <h3>Kody wg osobnika i „samogłoski”</h3>
+              <p class="card-sub">Który kaszalot częściej używa barwy <em>a</em>, a który <em>i</em></p>
             </div>
           </div>
           <div class="chart-box"><canvas id="chart-ceti-whales"></canvas></div>
@@ -638,8 +684,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Koartykulacja i szczyty spektralne F1/F2</h3>
-              <p class="card-sub">Rozrzut częstotliwości F1 vs F2 [Hz] w przejściach aa / ai / ia / ii</p>
+              <h3>Dwa dominujące tony (<span class="term" tabindex="0" data-tip="Formanty F1 i F2 — dwa najsilniejsze pasma częstotliwości (Hz) w dźwięku kliknięcia; tworzą jego „samogłoskową” barwę.">F1 vs F2</span>)</h3>
+              <p class="card-sub">Rozrzut tonów rezonansowych [Hz] w przejściach aa / ai / ia / ii</p>
             </div>
           </div>
           <div class="chart-box"><canvas id="chart-ceti-coart"></canvas></div>
@@ -648,8 +694,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Najczęstsze typy kod (Top Codatypes)</h3>
-              <p class="card-sub">Dominujące struktury czasowe kliknięć (np. 1+1+3, 2+3)</p>
+              <h3>Najczęstsze wzorce rytmiczne</h3>
+              <p class="card-sub">Powtarzające się schematy odstępów między kliknięciami (np. 1+1+3)</p>
             </div>
           </div>
           <div class="chart-box"><canvas id="chart-ceti-codatypes"></canvas></div>
@@ -661,7 +707,7 @@
       <div class="card" style="margin-top:16px;">
         <div class="card-header">
           <div>
-            <h2>Eksplorator Kod i Fonologii (codamd + codasp)</h2>
+            <h2>Tabela nagrań i fonologii kod</h2>
             <p class="card-sub" id="ceti-page-meta">Ładowanie kod…</p>
           </div>
           <div class="btn-group">
@@ -673,17 +719,17 @@
           <table class="data-table" id="ceti-codas-table">
             <thead>
               <tr>
-                <th>Codanum</th>
-                <th>Osobnik</th>
-                <th>Focal</th>
-                <th>Codatype</th>
+                <th>Nr kody</th>
+                <th>Kaszalot</th>
+                <th>Główny rozmówca (Focal)</th>
+                <th>Wzorzec rytmu</th>
                 <th>Czas [s]</th>
-                <th>handv</th>
-                <th>autov</th>
-                <th>Wzorzec auto-V</th>
-                <th>Niezgodność</th>
-                <th>meandist pk1</th>
-                <th>meandist pk2</th>
+                <th>Barwa (badacz)</th>
+                <th>Barwa (AI)</th>
+                <th>Ciąg AI</th>
+                <th>Różnica %</th>
+                <th>Dystans tonu 1 (pk1)</th>
+                <th>Dystans tonu 2 (pk2)</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -694,19 +740,34 @@
 
     <!-- AREA 3: BIOACOUSTICS PAM -->
     <section id="area-bioacoustics" class="area-panel">
+      <div class="story-callout">
+        <strong>Jak słuchać oceanu?</strong> Naukowcy używają <span class="term" tabindex="0" data-tip="PAM (Passive Acoustic Monitoring) — pasywny monitoring akustyczny: zanurzone mikrofony (hydrofony) bezszelestnie rejestrują dźwięki wielorybów, delfinów i statków.">PAM</span>, czyli podwodnych mikrofonów (hydrofonów). Górny wykres pokazuje głośność w czasie, a dolny (<span class="term" tabindex="0" data-tip="Spektrogram STFT — „mapa ciepła” dźwięku: na dole widać niskie basy, u góry wysokie piski i kliknięcia. Jaśniejszy złoty kolor oznacza głośniejszy dźwięk.">spektrogram</span>) to „mapa ciepła dźwięku”: niskie pomruki leżą na dole, wysokie gwizdy u góry, a jasne złoto oznacza największą głośność.
+      </div>
+      <details class="glossary-drawer">
+        <summary>Słowniczek pojęć — akustyka podwodna (PAM) i analiza dźwięku</summary>
+        <div class="glossary-grid">
+          <div class="glossary-item"><strong>PAM i hydrofon</strong><em>Pasywny monitoring akustyczny</em> — podwodny mikrofon (hydrofon) nie wysyła żadnego sonaru, tylko cicho nasłuchuje zwierząt morskich przez tygodnie.</div>
+          <div class="glossary-item"><strong>Spektrogram STFT / FFT</strong>Rozbija dźwięk na krótkie chwile i pokazuje, jakie tony (częstotliwości w Hz) dominują w każdej sekundzie nagrania.</div>
+          <div class="glossary-item"><strong>NFFT (256 / 512 / 1024)</strong>„Ostrość” spektrogramu: większa liczba daje dokładniejsze tony (wysokość dźwięku), a mniejsza lepiej pokazuje bardzo krótkie kliknięcia.</div>
+          <div class="glossary-item"><strong>dBFS i RMS</strong>Względna głośność cyfrowa nagrania (<em>0 dBFS</em> to maksymalny poziom w pliku, im bardziej na minusie tym ciszej). <em>RMS</em> to średnia głośność w oknie.</div>
+          <div class="glossary-item"><strong>PGDF (PAMGuard)</strong>Specjalny format plików binarnych, w których program PAMGuard zapisuje wykryte kliknięcia, gwizdy i decyzje klasyfikatorów.</div>
+          <div class="glossary-item"><strong>Score (pewność AI)</strong>Liczba od 0 do 1 pokazująca, jak bardzo algorytm rozpoznawania gatunków jest pewien, że usłyszał dane zwierzę (np. 0,90 = bardzo pewien).</div>
+          <div class="glossary-item"><strong>CalCOFI</strong>Sieć 113 podwodnych stacji badawczych u wybrzeży Kalifornii mierzących obecność wielorybów i warunki oceanu na Pacyfiku.</div>
+        </div>
+      </details>
       <div class="kpi-grid" id="bio-kpis">
-        <div class="kpi-card"><div class="kpi-label">Nagrania WAV</div><div class="kpi-value" id="bio-kpi-wav">—</div><div class="kpi-meta">PAMGuard &amp; Triton</div></div>
-        <div class="kpi-card"><div class="kpi-label">Pliki binarne PGDF</div><div class="kpi-value" id="bio-kpi-pgdf">—</div><div class="kpi-meta">Parser binarny Python</div></div>
-        <div class="kpi-card"><div class="kpi-label">Zbiory detekcji ML</div><div class="kpi-value" id="bio-kpi-det">—</div><div class="kpi-meta">YOLO / Ketos / Koogu / DelphinID</div></div>
-        <div class="kpi-card"><div class="kpi-label">Obiekty PGDF łącznie</div><div class="kpi-value" id="bio-kpi-pgdf-obj">—</div><div class="kpi-meta">Kliknięcia, gwizdy, klasyfikator</div></div>
-        <div class="kpi-card"><div class="kpi-label">Stacje CalCOFI</div><div class="kpi-value" id="bio-kpi-calcofi">—</div><div class="kpi-meta">Pacyfik (Kalifornia)</div></div>
+        <div class="kpi-card"><div class="kpi-label">Nagrania WAV</div><div class="kpi-value" id="bio-kpi-wav">—</div><div class="kpi-meta">Dźwięki wielorybów i delfinów</div></div>
+        <div class="kpi-card"><div class="kpi-label">Archiwa PAMGuard (.pgdf)</div><div class="kpi-value" id="bio-kpi-pgdf">—</div><div class="kpi-meta">Zapisane wykrycia</div></div>
+        <div class="kpi-card"><div class="kpi-label">Zbiory detekcji AI</div><div class="kpi-value" id="bio-kpi-det">—</div><div class="kpi-meta">YOLO / Ketos / Koogu / DelphinID</div></div>
+        <div class="kpi-card"><div class="kpi-label">Zapisane zdarzenia PGDF</div><div class="kpi-value" id="bio-kpi-pgdf-obj">—</div><div class="kpi-meta">Kliknięcia, gwizdy, etykiety</div></div>
+        <div class="kpi-card"><div class="kpi-label">Stacje nasłuchowe CalCOFI</div><div class="kpi-value" id="bio-kpi-calcofi">—</div><div class="kpi-meta">Pacyfik (Kalifornia)</div></div>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div>
-            <h2>Eksplorator Audio WAV, Obwiedni i Spektrogramu STFT</h2>
-            <p class="card-sub" id="bio-wav-meta">Wybierz nagranie z katalogu lokalnego (streaming HTTP Range + oknowa analiza FFT)</p>
+            <h2>Odtwarzacz dźwięków głębin i spektrogram STFT</h2>
+            <p class="card-sub" id="bio-wav-meta">Wybierz nagranie z listy poniżej, wciśnij play i obserwuj zmiany barwy oraz wysokości dźwięku</p>
           </div>
           <audio id="bio-audio-player" controls preload="metadata" class="bio-audio"></audio>
         </div>
@@ -731,7 +792,7 @@
             </select>
           </label>
           <label class="ctrl">
-            <span>Rozdzielczość NFFT</span>
+            <span>Rozdzielczość tonów (<span class="term" tabindex="0" data-tip="NFFT — większa liczba dokładniej rozdziela wysokość dźwięku (basy/gwizdy), a mniejsza lepiej chwyta szybkie kliknięcia.">NFFT</span>)</span>
             <select id="bio-wav-nfft">
               <option value="256" selected>256 pkt</option>
               <option value="512">512 pkt</option>
@@ -739,17 +800,17 @@
             </select>
           </label>
           <div class="ctrl-actions">
-            <button class="btn-primary" id="bio-wav-analyze-btn">Analizuj okno STFT</button>
+            <button class="btn-primary" id="bio-wav-analyze-btn">Odśwież spektrogram</button>
           </div>
         </div>
 
         <div class="bio-canvas-stack">
           <div>
-            <div class="mini-title">Obwiednia sygnału (min / max / RMS)</div>
+            <div class="mini-title">Głośność nagrania w czasie (zakres min/max oraz średnia <span class="term" tabindex="0" data-tip="RMS — średnia skuteczna głośność sygnału w danym ułamku sekundy (złota linia).">RMS</span>)</div>
             <canvas id="bio-waveform-canvas" class="bio-canvas bio-wave"></canvas>
           </div>
           <div>
-            <div class="mini-title" id="bio-spec-title">Spektrogram STFT (okno Hanna, NFFT=256, dBFS względne — bez kalibracji hydrofonu)</div>
+            <div class="mini-title" id="bio-spec-title">Spektrogram STFT — „mapa ciepła” dźwięku (okno Hanna, NFFT=256, dBFS względne)</div>
             <canvas id="bio-spec-canvas" class="bio-canvas bio-spec"></canvas>
           </div>
         </div>
@@ -759,8 +820,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Detekcje klasyfikatorów ML (PAM)</h3>
-              <p class="card-sub" id="bio-det-meta">Znormalizowane wyniki detektorów bioakustycznych</p>
+              <h3>Automatyczne rozpoznawanie gatunków (AI)</h3>
+              <p class="card-sub" id="bio-det-meta">Wykrycia wielorybów i delfinów z modeli uczenia maszynowego</p>
             </div>
           </div>
           <div class="filter-bar" style="margin-bottom:12px;">
@@ -769,7 +830,7 @@
               <select id="bio-det-select"></select>
             </label>
             <label class="ctrl" style="min-width:190px;">
-              <span>Min. pewność (score): <strong id="bio-det-min-val">0.00</strong></span>
+              <span>Min. pewność AI (<span class="term" tabindex="0" data-tip="Score (0–1): próg odcięcia. Wyższa wartość pokazuje tylko wykrycia, których algorytm jest najbardziej pewien.">score</span>): <strong id="bio-det-min-val">0.00</strong></span>
               <input type="range" id="bio-det-min-score" min="0" max="1" step="0.05" value="0" />
             </label>
           </div>
@@ -779,8 +840,8 @@
               <thead>
                 <tr>
                   <th>Czas [s]</th>
-                  <th>Etykieta (label)</th>
-                  <th>Score</th>
+                  <th>Rozpoznany gatunek / etykieta</th>
+                  <th>Pewność (score)</th>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -792,7 +853,7 @@
           <div class="card-header">
             <div>
               <h3>Mapa stacji akustycznych CalCOFI (113 stacji)</h3>
-              <p class="card-sub">Offline mapa sieci hydrofonów u wybrzeży Kalifornii (kolor wg głębokości)</p>
+              <p class="card-sub">Podwodne punkty nasłuchu u wybrzeży Kalifornii (kolor oznacza głębokość wody)</p>
             </div>
           </div>
           <div id="bio-calcofi-map" class="map-box map-lg"></div>
@@ -802,8 +863,8 @@
         <div class="card card-span-2">
           <div class="card-header">
             <div>
-              <h3>Inspektor plików binarnych PAMGuard (.pgdf)</h3>
-              <p class="card-sub">Kliknij wiersz tabeli, aby odczytać nagłówek, stopkę i próbki znaczników czasu chunków bezpośrednio z pliku</p>
+              <h3>Archiwum detekcji PAMGuard (.pgdf)</h3>
+              <p class="card-sub">Kliknij wiersz tabeli, aby zajrzeć do zapisanych kliknięć, gwizdów i znaczników czasu bezpośrednio z pliku</p>
             </div>
           </div>
           <div class="pgdf-split">
@@ -833,18 +894,34 @@
 
     <!-- AREA 4: MARINE ROBOTICS -->
     <section id="area-robotics" class="area-panel">
+      <div class="story-callout">
+        <strong>Jak bada się głębiny robotami?</strong> Naukowcy korzystają z dwóch typów pojazdów: <span class="term" tabindex="0" data-tip="ROV (Remotely Operated Vehicle) — robot zdalnie sterowany na kablu ze statku (np. MBARI Doc Ricketts).">ROV</span> pływa na kablu pod okiem operatora ze statku, a <span class="term" tabindex="0" data-tip="AUV (Autonomous Underwater Vehicle) — robot autonomiczny, który sam realizuje misję bez kabla (np. LRAUV, MOLA).">AUV</span> działa samodzielnie bez uwięzi. Zanim sprzęt trafi do oceanu, testuje się go w fizycznym symulatorze <strong>Stonefish</strong> — użyj listy lub przycisków ◀ ▶ poniżej, aby obejrzeć 24 modele 3D.
+      </div>
+      <details class="glossary-drawer">
+        <summary>Słowniczek pojęć — roboty podwodne i symulator Stonefish</summary>
+        <div class="glossary-grid">
+          <div class="glossary-item"><strong>ROV vs AUV</strong><em>ROV</em> jest sterowany na kablu ze statku i ma niemal nieograniczoną energię. <em>AUV</em> to podwodny dron pływający samodzielnie na baterii.</div>
+          <div class="glossary-item"><strong>Stonefish (.scn)</strong>Symulator fizyki podwodnej — liczy wyporność, opór wody, prądy i rozpraszanie światła, aby bezpiecznie testować algorytmy robotów.</div>
+          <div class="glossary-item"><strong>Siatka (wireframe)</strong>Podgląd samej „konstrukcji” modelu 3D z trójkątów, bez wypełnionych ścian.</div>
+          <div class="glossary-item"><strong>BBox (wymiary)</strong><em>Bounding Box</em> — niewidzialne pudełko opisujące szerokość, długość i wysokość obiektu w metrach oraz promień <em>r</em>.</div>
+          <div class="glossary-item"><strong>NED (pozycja)</strong>Współrzędne geograficzne punktu startowego symulacji (<em>North-East-Down</em> — północ, wschód, głębokość).</div>
+          <div class="glossary-item"><strong>Typ Jerlova i caustics</strong><em>Jerlov</em> określa przejrzystość wody (mniejsza wartość = czystsza woda oceaniczna). <em>Caustics</em> to migoczące refleksy światła słonecznego na dnie.</div>
+          <div class="glossary-item"><strong>Klasy semantyczne</strong>Kolorowe etykiety uczące AI w kamerze robota rozróżniać np. koralowca, skałę, meduzę czy stację dokującą.</div>
+          <div class="glossary-item"><strong>Gęstość i restytucja</strong>Gęstość wody morskiej to ok. 1025 kg/m³ — lżejsze materiały wypływają na powierzchnię, cięższe toną. <em>Restytucja</em> to sprężystość odbicia przy zderzeniu (0–1).</div>
+        </div>
+      </details>
       <div class="kpi-grid" id="rob-kpis">
-        <div class="kpi-card"><div class="kpi-label">Pojazdy autonomiczne/ROV</div><div class="kpi-value" id="rob-kpi-robots">—</div><div class="kpi-meta">MBARI RICKETTS, LRAUV, MOLA</div></div>
-        <div class="kpi-card"><div class="kpi-label">Światy Stonefish</div><div class="kpi-value" id="rob-kpi-worlds">—</div><div class="kpi-meta">Scenariusze oceaniczne</div></div>
+        <div class="kpi-card"><div class="kpi-label">Pojazdy podwodne (ROV/AUV)</div><div class="kpi-value" id="rob-kpi-robots">—</div><div class="kpi-meta">MBARI RICKETTS, LRAUV, MOLA</div></div>
+        <div class="kpi-card"><div class="kpi-label">Światy symulacji Stonefish</div><div class="kpi-value" id="rob-kpi-worlds">—</div><div class="kpi-meta">Rafa, kominy, basen, otwarty ocean</div></div>
         <div class="kpi-card"><div class="kpi-label">Obiekty sceny</div><div class="kpi-value" id="rob-kpi-objects">—</div><div class="kpi-meta">Kominy, rafa, dok, boje</div></div>
-        <div class="kpi-card"><div class="kpi-label">Siatki 3D (.obj/.stl)</div><div class="kpi-value" id="rob-kpi-meshes">—</div><div class="kpi-meta" id="rob-kpi-meshes-meta">+ pliki DAE</div></div>
-        <div class="kpi-card"><div class="kpi-label">Klasy semantyczne</div><div class="kpi-value" id="rob-kpi-classes">—</div><div class="kpi-meta">Segmentacja podwodna</div></div>
+        <div class="kpi-card"><div class="kpi-label">Modele 3D (.obj/.stl)</div><div class="kpi-value" id="rob-kpi-meshes">—</div><div class="kpi-meta" id="rob-kpi-meshes-meta">+ pliki DAE</div></div>
+        <div class="kpi-card"><div class="kpi-label">Etykiety widzenia AI</div><div class="kpi-value" id="rob-kpi-classes">—</div><div class="kpi-meta">Rozpoznawanie obiektów pod wodą</div></div>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div>
-            <h2>Interaktywna przeglądarka siatek 3D (.obj / .stl) — Pure Canvas</h2>
+            <h2>Interaktywna przeglądarka 3D robotów i obiektów podwodnych</h2>
             <p class="card-sub" id="rob-mesh-meta">Przeciągnij myszką, aby obracać model 3D · kółko myszy przybliża/oddala</p>
           </div>
           <div class="btn-group">
@@ -857,15 +934,19 @@
         </div>
 
         <div class="filter-bar" style="margin-bottom:14px;">
-          <label class="ctrl ctrl-wide" style="flex:1;min-width:280px;">
-            <span>Wybierz siatkę 3D</span>
-            <select id="rob-mesh-select"></select>
-          </label>
+          <div class="ctrl ctrl-wide" style="flex:1;min-width:280px;">
+            <label for="rob-mesh-select">Wybierz model 3D</label>
+            <div class="select-step-row">
+              <button type="button" class="pill-btn step-btn" id="rob-mesh-prev" title="Poprzedni model">◀</button>
+              <select id="rob-mesh-select"></select>
+              <button type="button" class="pill-btn step-btn" id="rob-mesh-next" title="Następny model">▶</button>
+            </div>
+          </div>
           <div class="mini-kpi-strip" style="margin:0;flex:1;" id="rob-mesh-stats">
             <div><span>Format:</span> <strong id="rob-st-fmt">—</strong></div>
             <div><span>Wierzchołki:</span> <strong id="rob-st-verts">—</strong></div>
             <div><span>Ściany (trójkąty):</span> <strong id="rob-st-faces">—</strong></div>
-            <div><span>BBox [m]:</span> <strong id="rob-st-bbox">—</strong></div>
+            <div><span><span class="term" tabindex="0" data-tip="BBox (Bounding Box) — wymiary pudełka mieszczącego cały model 3D w metrach (dł. × szer. × wys.) oraz promień kuli opisanej (r).">Wymiary [m]</span>:</span> <strong id="rob-st-bbox">—</strong></div>
           </div>
         </div>
 
@@ -877,7 +958,7 @@
           <div class="card-header">
             <div>
               <h3>Pojazdy podwodne MBARI (Stonefish)</h3>
-              <p class="card-sub">Konfiguracje kadłuba, pędników i czujników z plików .scn</p>
+              <p class="card-sub">Konfiguracje kadłuba, silników (pędników) i czujników robotów</p>
             </div>
           </div>
           <div id="rob-robots" class="rob-cards-list"></div>
@@ -887,7 +968,7 @@
           <div class="card-header">
             <div>
               <h3>Światy symulacyjne Stonefish (7 środowisk)</h3>
-              <p class="card-sub">Parametry NED, gęstość wody, typ Jerlova, prądy i obiekty sceny</p>
+              <p class="card-sub">Współrzędne (<span class="term" tabindex="0" data-tip="NED (North-East-Down) — punkt geograficzny startu symulacji.">NED</span>), gęstość wody, przejrzystość (<span class="term" tabindex="0" data-tip="Skala Jerlova — określa, jak daleko sięga światło w wodzie. Niższa wartość = bardziej przejrzysta woda.">Jerlov</span>), prądy i elementy sceny</p>
             </div>
           </div>
           <div id="rob-worlds" class="rob-cards-list"></div>
@@ -896,8 +977,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Klasy semantyczne (semantic_classes.scn)</h3>
-              <p class="card-sub">Paleta RGB etykiet do treningu wizji podwodnej</p>
+              <h3>Jak robot „widzi” obiekty pod wodą (klasy semantyczne)</h3>
+              <p class="card-sub">Kolory przypisane obiektom, aby sztuczna inteligencja uczyła się rozpoznawać koralowce, rafę, skały i sprzęt</p>
             </div>
           </div>
           <div id="rob-semantic-classes" class="sem-chips-wrap"></div>
@@ -906,8 +987,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Materiały fizyczne (materials.scn)</h3>
-              <p class="card-sub">Gęstość [kg/m³] oraz współczynnik restytucji</p>
+              <h3>Właściwości materiałów w fizyce symulacji</h3>
+              <p class="card-sub">Dla porównania: woda morska ma gęstość ok. <strong>1025 kg/m³</strong> (lżejsze materiały unoszą się). Restytucja to sprężystość odbicia (0–1).</p>
             </div>
           </div>
           <div class="table-wrap" style="max-height:300px;">
@@ -916,7 +997,7 @@
                 <tr>
                   <th>Materiał</th>
                   <th>Gęstość [kg/m³]</th>
-                  <th>Restytucja</th>
+                  <th>Sprężystość (restytucja)</th>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -943,10 +1024,10 @@
 
   <script src="./vendor/chart.umd.min.js"></script>
   <script src="./vendor/leaflet.js"></script>
-  <script src="./static-adapter.js"></script>
-  <script src="./app.js"></script>
-  <script src="./modules/ceti.js"></script>
-  <script src="./modules/bioacoustics.js"></script>
-  <script src="./modules/robotics.js"></script>
+  <script src="./static-adapter.js?v=20261229c"></script>
+  <script src="./app.js?v=20261229c"></script>
+  <script src="./modules/ceti.js?v=20261229c"></script>
+  <script src="./modules/bioacoustics.js?v=20261229c"></script>
+  <script src="./modules/robotics.js?v=20261229c"></script>
 </body>
 </html>

@@ -124,7 +124,7 @@
     const actualNfft = analysis.nfft || nfft;
     const df = analysis.freq_res_hz != null ? ` (Δf=${fmtNum(analysis.freq_res_hz, 1)} Hz)` : "";
     if ($("bio-spec-title")) {
-      $("bio-spec-title").textContent = `Spektrogram STFT (okno Hanna, NFFT=${actualNfft}${df}, dBFS względne — bez kalibracji hydrofonu)`;
+      $("bio-spec-title").textContent = `Spektrogram STFT — „mapa ciepła” dźwięku (okno Hanna, NFFT=${actualNfft}${df}, dBFS względne)`;
     }
     $("bio-wav-meta").textContent =
       `${analysis.name} · SR ${analysis.sample_rate_hz} Hz · ${analysis.channels} ch · ${fmtNum(analysis.duration_s, 2)}s · ` +

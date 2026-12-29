@@ -277,22 +277,22 @@
 
     $("ceti-subrepos").innerHTML = `
       <div class="subrepo-card">
-        <h3>WHAM / VampNet (Audio Generation)</h3>
-        <p class="card-sub">Konfiguracje promptów z <code>wham/generation/prompt_configs.py</code></p>
+        <h3>WHAM / VampNet (Generowanie dźwięku AI)</h3>
+        <p class="card-sub">Model AI uczący się „mowy” kaszalotów — potrafi uzupełniać i generować realistyczne sekwencje kliknięć. Konfiguracje z <code>wham/generation/prompt_configs.py</code></p>
         <div class="kv-list">${whamRows || "<div class='card-sub'>Brak konfiguracji</div>"}</div>
         <div class="chip-list">${(wham.modules || []).map((m) => `<span class="info-chip">${safeHtml(m)}</span>`).join("")}</div>
       </div>
 
       <div class="subrepo-card">
         <h3>Whale Tag Embedded (${safeHtml(tag.tag_id || "CETI Tag")})</h3>
-        <p class="card-sub">Hardware bio-loggera: ${safeHtml(tag.audio_channels || 3)}-kanałowy hydrofon @ ${fmtInt(tag.audio_sample_rate_hz || 96000)} Hz</p>
+        <p class="card-sub">Wodoszczelny komputer mocowany przyssawkami na grzbiecie wieloryba — nagrywa dźwięk w 3 kanałach (do ${fmtInt(tag.audio_sample_rate_hz || 96000)} Hz) oraz ruch i głębokość.</p>
         <div class="kv-list">${cfgRows}</div>
         <div class="chip-list">${sensorChips}</div>
       </div>
 
       <div class="subrepo-card">
-        <h3>Data Ingest Pipeline (CLI)</h3>
-        <p class="card-sub">Komendy potoku ETL z <code>data-ingest/ceti/cli.py</code></p>
+        <h3>Data Ingest Pipeline (Przesył danych)</h3>
+        <p class="card-sub">Automatyczny potok pobierający nagrania ze znaczników na oceanie i porządkujący je w bazie badawczej (<code>data-ingest/ceti/cli.py</code>).</p>
         <div class="chip-list">${cmdChips || "<span class='info-chip'>ingest</span>"}</div>
       </div>
     `;

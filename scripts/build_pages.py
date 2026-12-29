@@ -91,8 +91,8 @@ def copy_static_shell():
         html = fh.read()
 
     # Inject static adapter right before app.js
-    target = '<script src="./app.js"></script>'
-    replacement = '<script src="./static-adapter.js"></script>\n  <script src="./app.js"></script>'
+    target = '<script src="./app.js?v=20261229c"></script>'
+    replacement = '<script src="./static-adapter.js?v=20261229c"></script>\n  <script src="./app.js?v=20261229c"></script>'
     if target not in html:
         raise RuntimeError("Could not find ./app.js script tag in app/static/index.html")
     html = html.replace(target, replacement, 1)
@@ -435,33 +435,94 @@ def build_bioacoustics_data():
 def build_robotics_data():
     ro = robotics.get_overview()
     all_meshes = ro.get("meshes", [])
+    by_id = {m["id"]: m for m in all_meshes}
 
-    # Pick representative meshes across all 4 categories (<= 24 total)
-    chosen = []
+    curated_ids = [
+        # RICKETTS (6)
+        "ricketts_ricketts_frame",
+        "ricketts_ricketts_float",
+        "ricketts_ricketts_equipment",
+        "ricketts_ricketts_ducts",
+        "ricketts_thrusters",
+        "ricketts_ricketts_stereo_camera",
+        # MOLA_AUV (6)
+        "mola_auv_frame",
+        "mola_auv_dome",
+        "mola_auv_sonar_oculus",
+        "mola_auv_ccw",
+        "mola_auv_dvl",
+        "mola_auv_base",
+        # LRAUV (6)
+        "lrauv_body",
+        "lrauv_nose",
+        "lrauv_back",
+        "lrauv_back_antenna",
+        "lrauv_propeller",
+        "lrauv_rudder",
+        # ocean_sim (6)
+        "ocean_sim_dinner_plate_jelly",
+        "ocean_sim_botrynema_brucei_bell",
+        "ocean_sim_docking_station_frame",
+        "ocean_sim_coral_restoration_frame",
+        "ocean_sim_giant_clam_outside",
+        "ocean_sim_brain",
+    ]
+
+    mesh_dir = os.path.join(OUT_DATA_DIR, "meshes")
+    if os.path.isdir(mesh_dir):
+        shutil.rmtree(mesh_dir)
+    os.makedirs(mesh_dir, exist_ok=True)
+
     by_cat = {}
     for m in all_meshes:
         by_cat.setdefault(m.get("category", "other"), []).append(m)
 
-    quotas = {"MOLA_AUV": 6, "LRAUV": 6, "RICKETTS": 6, "ocean_sim": 6}
-    prefer_re = re.compile(r"(base|body|nose|back|hull|frame|docking|coral|smoker|jelly|buoy|thruster|propeller)", re.I)
-
-    for cat, quota in quotas.items():
-        pool = sorted(
-            by_cat.get(cat, []),
-            key=lambda x: (0 if prefer_re.search(x["name"]) else 1, x.get("size_bytes", 9e9)),
-        )
-        for m in pool[:quota]:
-            if m.get("size_bytes", 0) <= 2_500_000:
-                chosen.append(m)
-
-    mesh_dir = os.path.join(OUT_DATA_DIR, "meshes")
-    os.makedirs(mesh_dir, exist_ok=True)
+    seen_ids = set()
+    seen_sigs = set()
     bundled_meshes = []
-    for m in chosen:
+
+    def try_add(m):
         mid = m["id"]
+        if mid in seen_ids or m.get("size_bytes", 0) > 2_500_000:
+            return False
         data = robotics.get_mesh(mid, max_faces=1800)
+        b = data.get("bounds") or {}
+        sig = (
+            data.get("total_vertices"),
+            data.get("total_faces"),
+            tuple(b.get("min") or ()),
+            tuple(b.get("max") or ()),
+        )
+        if not data.get("vertices") or not data.get("faces") or sig in seen_sigs:
+            return False
         write_json(os.path.join(mesh_dir, safe_mesh_filename(mid)), data)
+        seen_ids.add(mid)
+        seen_sigs.add(sig)
         bundled_meshes.append(m)
+        return True
+
+    for mid in curated_ids:
+        if mid in by_id:
+            try_add(by_id[mid])
+
+    # Top up per category up to 6 if any curated ID was missing or deduplicated
+    for cat in ("RICKETTS", "MOLA_AUV", "LRAUV", "ocean_sim"):
+        cat_count = sum(1 for m in bundled_meshes if m.get("category") == cat)
+        if cat_count >= 6:
+            continue
+        fallback_pool = sorted(
+            by_cat.get(cat, []),
+            key=lambda x: (
+                1 if "_phy" in x["id"].lower() else 0,
+                1 if "/rviz/" in x.get("rel_path", "").lower() else 0,
+                x.get("size_bytes", 9e9),
+            ),
+        )
+        for m in fallback_pool:
+            if cat_count >= 6:
+                break
+            if try_add(m):
+                cat_count += 1
 
     ro_static = dict(ro)
     ro_static["meshes"] = bundled_meshes

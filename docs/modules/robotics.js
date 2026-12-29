@@ -13,11 +13,20 @@
     wireframe: false,
     autoRotate: true,
     rafId: null,
+    selectOpen: false,
+    loadSeq: 0,
+    lastFrameMs: 0,
+    canvasW: 0,
+    canvasH: 0,
     dragging: false,
     lastX: 0,
     lastY: 0,
     bound: false,
   };
+
+  function cleanMeshName(name) {
+    return String(name || "").replace(/\s*\((OBJ|STL)\)\s*$/i, "");
+  }
 
   function PO() {
     return window.ProjectOcean;
@@ -76,17 +85,18 @@
           `<optgroup label="${safeHtml(cat)} (${byCat[cat].length})">${byCat[cat]
             .map(
               (m) =>
-                `<option value="${safeHtml(m.id)}">[${safeHtml(String(m.format || "").toUpperCase())}] ${safeHtml(m.name)} (${formatBytes(m.size_bytes)})</option>`
+                `<option value="${safeHtml(m.id)}">[${safeHtml(String(m.format || "").toUpperCase())}] ${safeHtml(cleanMeshName(m.name))} (${formatBytes(m.size_bytes)})</option>`
             )
             .join("")}</optgroup>`
       )
       .join("");
 
-    // Prefer a detailed visual vehicle mesh (not low-poly *_phy collision cylinder)
+    // Prefer an impressive recognizable visual vehicle frame/hull by default
     const preferred =
-      meshes.find((m) => /mola_auv_base$/i.test(m.id)) ||
-      meshes.find((m) => !/_phy/i.test(m.id) && /(mola|ricketts|lrauv|docking)/i.test(m.id)) ||
-      meshes.find((m) => /mola|ricketts|lrauv|frame|hull/i.test(m.id) || /mola|ricketts|lrauv/i.test(m.name)) ||
+      meshes.find((m) => m.id === "ricketts_ricketts_frame" || m.id === "ricketts_frame") ||
+      meshes.find((m) => m.id === "mola_auv_frame") ||
+      meshes.find((m) => m.id === "lrauv_body") ||
+      meshes.find((m) => !/_phy/i.test(m.id) && /(frame|body|float|dome|jelly|coral|docking)/i.test(m.id)) ||
       meshes[0];
     if (preferred) {
       sel.value = preferred.id;
@@ -98,8 +108,14 @@
     const meshId = $("rob-mesh-select").value;
     if (!meshId) return;
 
+    const seq = ++state.loadSeq;
+    $("rob-mesh-meta").textContent = "Ładowanie modelu 3D…";
+
     const mesh = await apiGet(`/api/robotics/mesh?id=${encodeURIComponent(meshId)}&max_faces=1800`);
+    if (seq !== state.loadSeq) return;
+
     state.mesh = mesh;
+    state.zoom = 1.0;
 
     $("rob-st-fmt").textContent = String(mesh.format || "—").toUpperCase();
     $("rob-st-verts").textContent = `${fmtInt(mesh.returned_vertices)} / ${fmtInt(mesh.total_vertices)}`;
@@ -114,9 +130,10 @@
     } else {
       $("rob-st-bbox").textContent = "—";
     }
-    $("rob-mesh-meta").textContent = `${mesh.name} (${String(mesh.format || "").toUpperCase()}) · Przeciągnij myszką aby obracać · kółko przybliża`;
+    $("rob-mesh-meta").textContent = `${cleanMeshName(mesh.name)} (${String(mesh.format || "").toUpperCase()}) · Przeciągnij myszką aby obracać · kółko przybliża`;
 
     renderMeshCanvas();
+    if (state.autoRotate && !state.selectOpen) startAutoRotate();
   }
 
   function renderMeshCanvas() {
@@ -124,8 +141,12 @@
     const canvas = $("rob-mesh-canvas");
     if (!canvas) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = Math.max(360, canvas.clientWidth || 860);
-    const h = Math.max(260, canvas.clientHeight || 420);
+    if (!state.canvasW || !state.canvasH) {
+      state.canvasW = Math.max(360, canvas.clientWidth || 860);
+      state.canvasH = Math.max(260, canvas.clientHeight || 420);
+    }
+    const w = state.canvasW;
+    const h = state.canvasH;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -295,7 +316,7 @@
             <span class="badge-tag badge-warn">Jerlov ${safeHtml(w.jerlov)}</span>
           </div>
           <div class="rob-item-meta">
-            NED: ${fmtNum(w.ned_lat, 4)}°, ${fmtNum(w.ned_lon, 4)}° · ρ=${fmtNum(w.water_density, 1)} kg/m³ · fale=${fmtNum(w.waves_height, 2)} m · caustics=${w.caustics ? "tak" : "nie"}
+            Pozycja (NED): ${fmtNum(w.ned_lat, 4)}°, ${fmtNum(w.ned_lon, 4)}° · gęstość wody: ${fmtNum(w.water_density, 1)} kg/m³ · przejrzystość (Jerlov ${safeHtml(w.jerlov)}) · fale: ${fmtNum(w.waves_height, 2)} m · refleksy światła (caustics): ${w.caustics ? "tak" : "nie"}
           </div>
           <div class="chip-list">
             ${(w.included_objects || []).map((o) => `<span class="info-chip">${safeHtml(o)}</span>`).join("")}
@@ -361,11 +382,47 @@
     state.bound = true;
     const { $, setStatus } = PO();
 
-    $("rob-mesh-select").addEventListener("change", () => {
+    const sel = $("rob-mesh-select");
+    const pauseForSelect = () => {
+      state.selectOpen = true;
+    };
+    sel.addEventListener("focus", pauseForSelect);
+    sel.addEventListener("pointerdown", pauseForSelect);
+    sel.addEventListener("mousedown", pauseForSelect);
+    sel.addEventListener("blur", () => {
+      state.selectOpen = false;
+      if (state.autoRotate) startAutoRotate();
+    });
+    sel.addEventListener("change", () => {
+      state.selectOpen = false;
       loadSelectedMesh().catch((err) => {
         console.error(err);
         setStatus(false, `Mesh błąd: ${err.message}`);
       });
+    });
+
+    const stepMesh = (delta) => {
+      if (!sel.options.length) return;
+      const cur = sel.selectedIndex >= 0 ? sel.selectedIndex : 0;
+      sel.selectedIndex = (cur + delta + sel.options.length) % sel.options.length;
+      state.selectOpen = false;
+      loadSelectedMesh().catch((err) => {
+        console.error(err);
+        setStatus(false, `Mesh błąd: ${err.message}`);
+      });
+    };
+    const prevBtn = $("rob-mesh-prev");
+    const nextBtn = $("rob-mesh-next");
+    if (prevBtn) prevBtn.addEventListener("click", () => stepMesh(-1));
+    if (nextBtn) nextBtn.addEventListener("click", () => stepMesh(1));
+
+    window.addEventListener("resize", () => {
+      state.canvasW = 0;
+      state.canvasH = 0;
+      const panel = document.getElementById("area-robotics");
+      if (panel && panel.classList.contains("active") && state.mesh) {
+        renderMeshCanvas();
+      }
     });
 
     $("rob-zoom-in").addEventListener("click", () => {
@@ -444,22 +501,28 @@
 
   function startAutoRotate() {
     if (state.rafId != null) return;
-    const tick = () => {
+    const tick = (now) => {
       state.rafId = null;
       const panel = document.getElementById("area-robotics");
       const visible = panel && panel.classList.contains("active");
-      if (state.autoRotate && !state.dragging && visible && state.mesh) {
-        state.yaw += 0.0065;
-        renderMeshCanvas();
-        state.rafId = window.requestAnimationFrame(tick);
+      if (state.selectOpen || !state.autoRotate || state.dragging || !visible || !state.mesh) {
+        return;
       }
+      if (now - state.lastFrameMs >= 32) {
+        state.lastFrameMs = now;
+        state.yaw += 0.011;
+        renderMeshCanvas();
+      }
+      state.rafId = window.requestAnimationFrame(tick);
     };
     state.rafId = window.requestAnimationFrame(tick);
   }
 
   function onActivate() {
+    state.canvasW = 0;
+    state.canvasH = 0;
     if (state.mesh) renderMeshCanvas();
-    if (state.autoRotate) startAutoRotate();
+    if (state.autoRotate && !state.selectOpen) startAutoRotate();
   }
 
   window.ProjectOceanModules.robotics = { load, onActivate };

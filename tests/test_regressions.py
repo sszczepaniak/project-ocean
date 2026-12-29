@@ -205,6 +205,36 @@ class TestRegressions(unittest.TestCase):
                         pass
             shutil.rmtree(user_data_dir, ignore_errors=True)
 
+    def test_static_robotics_meshes_unique_and_present(self):
+        """Static GitHub Pages robotics snapshot must contain 24 unique, non-empty meshes."""
+        ov_path = os.path.join(ROOT_DIR, "docs", "static-data", "robotics_overview.json")
+        mesh_dir = os.path.join(ROOT_DIR, "docs", "static-data", "meshes")
+        self.assertTrue(os.path.isfile(ov_path), "docs/static-data/robotics_overview.json missing")
+        with open(ov_path, "r", encoding="utf-8") as fh:
+            overview = json.load(fh)
+        meshes = overview.get("meshes", [])
+        self.assertEqual(len(meshes), 24, f"Expected 24 static meshes, got {len(meshes)}")
+
+        sigs = {}
+        for m in meshes:
+            mid = m["id"]
+            fname = re.sub(r"[^a-zA-Z0-9._-]+", "_", str(mid)) + ".json"
+            fpath = os.path.join(mesh_dir, fname)
+            self.assertTrue(os.path.isfile(fpath), f"Missing mesh JSON for {mid}: {fname}")
+            with open(fpath, "r", encoding="utf-8") as fh:
+                data = json.load(fh)
+            self.assertGreater(len(data.get("vertices", [])), 0, f"Empty vertices in {mid}")
+            self.assertGreater(len(data.get("faces", [])), 0, f"Empty faces in {mid}")
+            b = data.get("bounds") or {}
+            sig = (
+                data.get("total_vertices"),
+                data.get("total_faces"),
+                tuple(b.get("min") or ()),
+                tuple(b.get("max") or ()),
+            )
+            self.assertNotIn(sig, sigs, f"Duplicate mesh geometry: {mid} matches {sigs.get(sig)}")
+            sigs[sig] = mid
+
 
 if __name__ == "__main__":
     unittest.main()

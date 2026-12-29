@@ -58,6 +58,7 @@
     activeArea: "turtles",
     activeTab: "overview",
     areaLoaded: { turtles: true },
+    areaLoading: {},
     overviewData: null,
     swioTurtles: [],
     swioGateways: [],
@@ -342,13 +343,17 @@
       return;
     }
     if (!state.areaLoaded[area]) {
+      if (state.areaLoading[area]) return;
+      state.areaLoading[area] = true;
       setStatus(true, `Ładowanie obszaru: ${area}…`);
       Promise.resolve(mod.load())
         .then(() => {
           state.areaLoaded[area] = true;
+          state.areaLoading[area] = false;
           if (typeof mod.onActivate === "function") setTimeout(() => mod.onActivate(), 60);
         })
         .catch((err) => {
+          state.areaLoading[area] = false;
           console.error(err);
           setStatus(false, `Błąd: ${err.message}`);
         });
@@ -1764,6 +1769,75 @@
     });
     $("exp-dl-csv").addEventListener("click", () => triggerExport("csv"));
     $("exp-dl-json").addEventListener("click", () => triggerExport("json"));
+
+    bindTermPopovers();
+  }
+
+  function bindTermPopovers() {
+    let pop = document.getElementById("term-popover");
+    if (!pop) {
+      pop = document.createElement("div");
+      pop.id = "term-popover";
+      pop.className = "term-popover";
+      pop.setAttribute("role", "tooltip");
+      pop.hidden = true;
+      document.body.appendChild(pop);
+    }
+
+    let activeEl = null;
+
+    const showTip = (el) => {
+      const text = el && el.getAttribute("data-tip");
+      if (!text) return;
+      activeEl = el;
+      pop.textContent = text;
+      pop.hidden = false;
+      const r = el.getBoundingClientRect();
+      const pr = pop.getBoundingClientRect();
+      const vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+      const vh = window.innerHeight || document.documentElement.clientHeight || 768;
+      let top = r.top - pr.height - 8;
+      if (top < 10) top = Math.min(vh - pr.height - 10, r.bottom + 8);
+      let left = r.left + r.width / 2 - pr.width / 2;
+      left = Math.max(10, Math.min(vw - pr.width - 10, left));
+      pop.style.top = `${Math.round(top)}px`;
+      pop.style.left = `${Math.round(left)}px`;
+    };
+
+    const hideTip = () => {
+      activeEl = null;
+      pop.hidden = true;
+    };
+
+    document.addEventListener("mouseover", (e) => {
+      const term = e.target.closest && e.target.closest(".term[data-tip]");
+      if (term) showTip(term);
+    });
+    document.addEventListener("mouseout", (e) => {
+      const term = e.target.closest && e.target.closest(".term[data-tip]");
+      if (term && term === activeEl) hideTip();
+    });
+    document.addEventListener("focusin", (e) => {
+      const term = e.target.closest && e.target.closest(".term[data-tip]");
+      if (term) showTip(term);
+    });
+    document.addEventListener("focusout", (e) => {
+      const term = e.target.closest && e.target.closest(".term[data-tip]");
+      if (term && term === activeEl) hideTip();
+    });
+    document.addEventListener("click", (e) => {
+      const term = e.target.closest && e.target.closest(".term[data-tip]");
+      if (term) {
+        if (activeEl === term && !pop.hidden) hideTip();
+        else showTip(term);
+      } else if (!pop.hidden) {
+        hideTip();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") hideTip();
+    });
+    window.addEventListener("scroll", hideTip, { passive: true });
   }
 
   // Expose shared utilities for area modules (ceti.js, bioacoustics.js, robotics.js)

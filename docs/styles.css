@@ -465,6 +465,125 @@ code {
   margin-right: 6px;
 }
 
+/* ==================== PLAIN-LANGUAGE GLOSSARY & TERM TOOLTIPS ==================== */
+.term {
+  border-bottom: 1.5px dotted var(--coral);
+  cursor: help;
+  color: inherit;
+  font-weight: 600;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.term:hover,
+.term:focus-visible {
+  color: var(--coral);
+  border-bottom-color: var(--teal);
+  outline: none;
+}
+
+.term-popover {
+  position: fixed;
+  z-index: 3000;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 10px 13px;
+  border-radius: 9px;
+  background: var(--ocean-deep);
+  color: #f6f1e6;
+  border: 1px solid rgba(233, 185, 106, 0.45);
+  box-shadow: var(--shadow-deep);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  line-height: 1.48;
+  pointer-events: none;
+}
+
+.term-popover[hidden] {
+  display: none;
+}
+
+.glossary-drawer {
+  margin-top: 16px;
+  margin-bottom: 18px;
+  background: var(--card-alt);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.glossary-drawer > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  cursor: pointer;
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  user-select: none;
+  transition: background 0.15s ease;
+}
+
+.glossary-drawer > summary::-webkit-details-marker {
+  display: none;
+}
+
+.glossary-drawer > summary:hover {
+  background: rgba(16, 33, 43, 0.04);
+}
+
+.glossary-drawer > summary::after {
+  content: "+";
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--coral);
+  flex-shrink: 0;
+}
+
+.glossary-drawer[open] > summary::after {
+  content: "−";
+}
+
+.glossary-drawer[open] > summary {
+  border-bottom: 1px solid var(--rule);
+}
+
+.glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  padding: 14px 18px 16px;
+}
+
+.glossary-item {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 10px 13px;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--ink-soft);
+}
+
+.glossary-item strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: 13.5px;
+  color: var(--ocean-deep);
+  margin-bottom: 3px;
+}
+
+.plain-hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
 /* ==================== METRIC LEDGER (KPIs) ==================== */
 .kpi-grid {
   display: grid;
@@ -617,12 +736,32 @@ code {
   min-width: 225px;
 }
 
-.ctrl span {
+.ctrl span,
+.ctrl label {
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--ink-muted);
+}
+
+.select-step-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.select-step-row select {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+
+.step-btn {
+  padding: 6px 10px;
+  line-height: 1;
+  flex-shrink: 0;
 }
 
 select, .compact-select, .num-input {
@@ -1417,4 +1556,5 @@ select:focus, .num-input:focus {
   .grid-overview, .grid-2, .grid-habitat { grid-template-columns: 1fr; }
   .card-span-2, .grid-overview > .card-span-2 { grid-column: span 1; }
   .ml-sliders { grid-template-columns: 1fr; }
+  .glossary-grid { grid-template-columns: 1fr; }
 }

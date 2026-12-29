@@ -566,6 +566,68 @@ class TestProjectOceanBrowserE2E(unittest.TestCase):
         )
         self.assertTrue(rob_drawn, "Robotics 3D mesh canvas appears uniform/blank")
 
+        # Verify switching #rob-mesh-select updates stats, metadata, and redraws canvas
+        rob_before = self.cdp.eval_js(
+            """(() => {
+                const sel = document.getElementById('rob-mesh-select');
+                const c = document.getElementById('rob-mesh-canvas');
+                return {
+                    val: sel.value,
+                    idx: sel.selectedIndex,
+                    verts: document.getElementById('rob-st-verts').textContent,
+                    faces: document.getElementById('rob-st-faces').textContent,
+                    meta: document.getElementById('rob-mesh-meta').textContent,
+                    png: c.toDataURL(),
+                };
+            })()""",
+            await_promise=False,
+        )
+        rob_switched = self.cdp.eval_js(
+            f"""(async () => {{
+                const prevMeta = {json.dumps(rob_before["meta"])};
+                const sel = document.getElementById('rob-mesh-select');
+                const targetOpt = Array.from(sel.options).find(
+                    (o) => o.value !== sel.value && /jelly|lrauv_body|mola_auv_dome|docking/i.test(o.value)
+                ) || Array.from(sel.options).find((o) => o.value !== sel.value);
+                sel.value = targetOpt.value;
+                sel.dispatchEvent(new Event('change', {{ bubbles: true }}));
+                const deadline = Date.now() + 5000;
+                while (Date.now() < deadline) {{
+                    const meta = document.getElementById('rob-mesh-meta').textContent;
+                    if (meta && meta.indexOf('Ładowanie') === -1 && meta !== prevMeta) break;
+                    await new Promise((r) => setTimeout(r, 80));
+                }}
+                const c = document.getElementById('rob-mesh-canvas');
+                return {{
+                    val: sel.value,
+                    idx: sel.selectedIndex,
+                    verts: document.getElementById('rob-st-verts').textContent,
+                    faces: document.getElementById('rob-st-faces').textContent,
+                    meta: document.getElementById('rob-mesh-meta').textContent,
+                    png: c.toDataURL(),
+                }};
+            }})()""",
+            await_promise=True,
+        )
+        self.assertNotEqual(rob_switched["val"], rob_before["val"], "Robotics dropdown did not change value")
+        self.assertNotIn("Ładowanie", rob_switched["meta"])
+        self.assertNotIn("(OBJ) (OBJ)", rob_switched["meta"])
+        self.assertNotIn("(STL) (STL)", rob_switched["meta"])
+        self.assertNotEqual(rob_switched["meta"], rob_before["meta"], "Robotics mesh metadata did not update")
+        self.assertNotEqual(rob_switched["png"], rob_before["png"], "Robotics canvas did not redraw after dropdown switch")
+
+        # Verify #rob-mesh-next button advances selection cleanly
+        idx_before_next = self.cdp.eval_js("document.getElementById('rob-mesh-select').selectedIndex", await_promise=False)
+        meta_before_next = self.cdp.eval_js("document.getElementById('rob-mesh-meta').textContent", await_promise=False)
+        self.cdp.eval_js("document.getElementById('rob-mesh-next').click()", await_promise=False)
+        self.cdp.wait_for(
+            f"document.getElementById('rob-mesh-select').selectedIndex !== {idx_before_next} && "
+            "document.getElementById('rob-mesh-meta').textContent.indexOf('Ładowanie') === -1",
+            desc="robotics next mesh button",
+        )
+        meta_after_next = self.cdp.eval_js("document.getElementById('rob-mesh-meta').textContent", await_promise=False)
+        self.assertNotEqual(meta_after_next, meta_before_next, "Robotics next button did not load a new mesh")
+
         # Drain trailing async events
         self.cdp.pump(0.6)
 
