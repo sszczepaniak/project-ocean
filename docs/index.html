@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Ocean — Zintegrowane Obserwatorium Oceaniczne</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23050f1b' stroke='%2322d3ee' stroke-width='2.5'/%3E%3Cpath d='M5 17c3-4 6-4 9 0s6 4 9 0 4-2 4-2' fill='none' stroke='%2322d3ee' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='10' r='2.4' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./vendor/leaflet.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28">
+          <circle cx="16" cy="16" r="14" fill="none" stroke="url(#g1)" stroke-width="2" />
+          <path d="M5 17c3-4 6-4 9 0s6 4 9 0 4-2 4-2" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M7 22c3-3 5-3 8 0s5 3 8 0" fill="none" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+          <circle cx="16" cy="10" r="2.2" fill="#f59e0b"/>
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#22d3ee"/>
+              <stop offset="100%" stop-color="#10b981"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Project Ocean <span class="brand-sub" id="brand-area-sub">/ Żółwie morskie</span></div>
+        <div class="brand-desc" id="brand-area-desc">Obserwatorium Telemetrii Żółwi Morskich, Bioakustyki PAM, CETI i Robotyki Podwodnej</div>
+      </div>
+    </div>
+
+    <nav class="area-switcher" id="area-switcher" aria-label="Obszary badawcze">
+      <button class="area-btn active" data-area="turtles">Żółwie morskie</button>
+      <button class="area-btn" data-area="ceti">Project CETI</button>
+      <button class="area-btn" data-area="bioacoustics">Bioakustyka PAM</button>
+      <button class="area-btn" data-area="robotics">Robotyka morska</button>
+    </nav>
+
+    <div class="status-pill" id="global-status">
+      <span class="dot"></span>
+      <span>Ładowanie danych…</span>
+    </div>
+
+    <nav class="tabs sub-tabs" id="main-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="overview" role="tab">Przegląd</button>
+      <button class="tab-btn" data-tab="dives" role="tab">Profile Nurkowania SWIO</button>
+      <button class="tab-btn" data-tab="habitat" role="tab">Siedliska Śródziemnomorskie</button>
+      <button class="tab-btn" data-tab="telemetry" role="tab">Telemetria IoT &amp; Bramki</button>
+      <button class="tab-btn" data-tab="explorer" role="tab">Eksplorator &amp; Eksport</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="area-turtles" class="area-panel active">
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="kpi-grid" id="overview-kpis">
+        <div class="kpi-card"><div class="kpi-label">Nurkowania SWIO</div><div class="kpi-value" id="kpi-dives">—</div><div class="kpi-meta" id="kpi-dives-meta">Ocean Indyjski</div></div>
+        <div class="kpi-card"><div class="kpi-label">Żółwie z tagami IoT</div><div class="kpi-value" id="kpi-turtles">—</div><div class="kpi-meta" id="kpi-turtles-meta">Green &amp; Hawksbill</div></div>
+        <div class="kpi-card"><div class="kpi-label">Bramki LoRaWAN</div><div class="kpi-value" id="kpi-gateways">—</div><div class="kpi-meta">4 wyspy SWIO</div></div>
+        <div class="kpi-card"><div class="kpi-label">Fixy Caretta caretta</div><div class="kpi-value" id="kpi-med-pres">—</div><div class="kpi-meta" id="kpi-med-meta">Morze Śródziemne</div></div>
+        <div class="kpi-card"><div class="kpi-label">Maks. głębokość SWIO</div><div class="kpi-value" id="kpi-max-depth">—</div><div class="kpi-meta" id="kpi-temp-meta">Śr. temp. —</div></div>
+      </div>
+
+      <div class="grid-overview">
+        <div class="card card-span-2">
+          <div class="card-header">
+            <div>
+              <h2>Mapa Globalna Obserwacji</h2>
+              <p class="card-sub">Przełączaj między siecią bio-loggerów SWIO (Ifremer/CNRS) a telemetrią satelitarną z Morza Śródziemnego (CMCC)</p>
+            </div>
+            <div class="btn-group">
+              <button class="pill-btn active" id="ov-region-swio">SWIO (Ocean Indyjski)</button>
+              <button class="pill-btn" id="ov-region-med">Morze Śródziemne</button>
+            </div>
+          </div>
+          <div id="overview-map" class="map-box map-lg"></div>
+          <div class="map-legend" id="overview-map-legend"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Nurkowania i utrata pakietów</h3>
+              <p class="card-sub">Porównanie wysp SWIO (Europa, Mayotte, Aldabra, Réunion)</p>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chart-ov-sites"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Biometria młodych żółwi SWIO</h3>
+              <p class="card-sub">Masa [kg] vs długość pancerza [cm] (CCL)</p>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chart-ov-bio"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Sezonowość Caretta caretta</h3>
+              <p class="card-sub">Siedliska przybrzeżne (coastal) vs pelagiczne (pelagic)</p>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chart-ov-med-season"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SWIO DIVE PROFILER -->
+    <section id="tab-dives" class="tab-panel">
+      <div class="filter-bar">
+        <label class="ctrl">
+          <span>Wyspa SWIO</span>
+          <select id="dive-loc">
+            <option value="all">Wszystkie wyspy</option>
+            <option value="aldabra">Aldabra</option>
+            <option value="europa">Europa</option>
+            <option value="mayotte">Mayotte</option>
+            <option value="reunion">Réunion</option>
+          </select>
+        </label>
+        <label class="ctrl ctrl-wide">
+          <span>Osobnik (tag)</span>
+          <select id="dive-turtle"></select>
+        </label>
+        <label class="ctrl">
+          <span>Pora dnia</span>
+          <select id="dive-tod">
+            <option value="all">Wszystkie</option>
+            <option value="dawn">Świt (dawn)</option>
+            <option value="morning">Rano (morning)</option>
+            <option value="afternoon">Popołudnie (afternoon)</option>
+            <option value="dusk">Zmierzch (dusk)</option>
+            <option value="night">Noc (night)</option>
+          </select>
+        </label>
+        <label class="ctrl">
+          <span>Kategoria głębokości</span>
+          <select id="dive-cat">
+            <option value="all">Wszystkie</option>
+            <option value="very-shallow">Bardzo płytkie</option>
+            <option value="shallow">Płytkie</option>
+            <option value="medium">Średnie</option>
+            <option value="deep">Głębokie</option>
+            <option value="very-deep">Bardzo głębokie</option>
+          </select>
+        </label>
+        <div class="ctrl-actions">
+          <button class="pill-btn" data-jump="depth_desc">Najgłębsze</button>
+          <button class="pill-btn" data-jump="duration_desc">Najdłuższe</button>
+          <button class="pill-btn" data-jump="variability_desc">Najzmienniejsze</button>
+        </div>
+      </div>
+
+      <div class="mini-kpi-strip" id="dive-filter-kpis">
+        <div><span>Wyników:</span> <strong id="df-count">—</strong></div>
+        <div><span>Śr. głębokość:</span> <strong id="df-mean-d">—</strong></div>
+        <div><span>Maks. głębokość:</span> <strong id="df-max-d">—</strong></div>
+        <div><span>Śr. czas nurk.:</span> <strong id="df-mean-t">—</strong></div>
+        <div><span>Maks. czas nurk.:</span> <strong id="df-max-t">—</strong></div>
+        <div><span>Śr. temperatura:</span> <strong id="df-temp">—</strong></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Profil Główny Nurkowania (20-punktowa krzywa głębokości)</h2>
+            <p class="card-sub" id="dive-wave-subtitle">Wybierz dowolny punkt na osi czasu poniżej lub użyj przycisków szybkiego skoku</p>
+          </div>
+          <div class="btn-group">
+            <button class="pill-btn" id="dive-prev-btn">← Poprzednie</button>
+            <button class="pill-btn" id="dive-next-btn">Następne →</button>
+          </div>
+        </div>
+
+        <div class="dive-detail-layout">
+          <div class="dive-svg-wrap" id="dive-svg-container"></div>
+          <div class="dive-meta-side">
+            <div class="badge-grid" id="dive-badges"></div>
+            <div class="histo-block">
+              <div class="mini-title">Rozkład czasu na przedziałach głębokości (diveDeepHisto)</div>
+              <div id="dive-histo-bars" class="histo-bars"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-span-2">
+          <div class="card-header">
+            <div>
+              <h3>Oś czasu nurkowań (kliknij punkt, aby wczytać profil)</h3>
+              <p class="card-sub">Głębokość maksymalna (oś odwrócona, m) oraz temperatura wody (°C) — wyświetla do 350 nurkowań w bieżącym filtrze</p>
+            </div>
+          </div>
+          <div class="chart-box chart-tall"><canvas id="chart-dive-timeline"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Rytm dobowy (UTC)</h3>
+              <p class="card-sub">Liczba nurkowań oraz średnia głębokość w ujęciu 24h</p>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chart-dive-circadian"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Głębokość vs Czas trwania</h3>
+              <p class="card-sub">Kolorowane według pory dnia (time_of_day)</p>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chart-dive-scatter"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MEDITERRANEAN HABITAT -->
+    <section id="tab-habitat" class="tab-panel">
+      <div class="filter-bar">
+        <label class="ctrl ctrl-wide">
+          <span>Żółw Caretta caretta (Tag ID)</span>
+          <select id="med-tag"></select>
+        </label>
+        <label class="ctrl">
+          <span>Pora roku</span>
+          <select id="med-season">
+            <option value="all">Wszystkie</option>
+            <option value="spring">Wiosna (spring)</option>
+            <option value="summer">Lato (summer)</option>
+            <option value="autumn">Jesień (autumn)</option>
+            <option value="winter">Zima (winter)</option>
+          </select>
+        </label>
+        <label class="ctrl">
+          <span>Siedlisko</span>
+          <select id="med-habitat">
+            <option value="all">Wszystkie</option>
+            <option value="coastal">Przybrzeżne (coastal)</option>
+            <option value="pelagic">Pelagiczne (pelagic)</option>
+          </select>
+        </label>
+        <label class="ctrl">
+          <span>Koloruj wg</span>
+          <select id="med-color-by">
+            <option value="habitat">Siedlisko</option>
+            <option value="tag_id">Tag ID</option>
+            <option value="temp_0m">Temperatura 0m [°C]</option>
+            <option value="sal_0m">Zasolenie 0m [PSU]</option>
+            <option value="surf_chl">Chlorofil pow.</option>
+            <option value="curr_0m">Prądy 0m [m/s]</option>
+            <option value="depth_m">Głębokość dna [m]</option>
+          </select>
+        </label>
+        <div class="ctrl-checks">
+          <label><input type="checkbox" id="med-show-lines" checked /> Linie tras</label>
+          <label><input type="checkbox" id="med-show-absence" /> Punkty tła (absence)</label>
+        </div>
+      </div>
+
+      <div class="grid-habitat">
+        <div class="card card-span-2">
+          <div class="card-header">
+            <div>
+              <h2>Mapa Tras Satelitarnych i Parametrów Środowiska (Adriatyk / M. Jońskie)</h2>
+              <p class="card-sub" id="med-map-subtitle">Kliknij dowolny punkt, aby podejrzeć lokalny profil słupa wody 0–100 m</p>
+            </div>
+          </div>
+          <div id="med-map" class="map-box map-xl"></div>
+          <div class="map-legend" id="med-map-legend"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Profil słupa wody (0–100 m)</h3>
+              <p class="card-sub">Porównanie średnich profili: Presence / Absence oraz Coastal / Pelagic</p>
+            </div>
+            <select id="med-prof-var" class="compact-select">
+              <option value="temp">Temperatura [°C]</option>
+              <option value="sal">Zasolenie [PSU]</option>
+              <option value="curr">Prądy [m/s]</option>
+              <option value="chl">Chlorofil 3D [mg/m³]</option>
+              <option value="pp">Produkcja pierwotna</option>
+              <option value="density">Gęstość wody [kg/m³]</option>
+            </select>
+          </div>
+          <div class="chart-box chart-tall"><canvas id="chart-med-profile"></canvas></div>
+          <div id="med-point-inspector" class="point-inspector">
+            Kliknij punkt na mapie, aby porównać jego własny profil pionowy 0–100 m.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Statystyki: Coastal vs Pelagic</h3>
+              <p class="card-sub">Test Welcha (t), wielkość efektu Cohena (d) oraz porównanie Presence vs Absence</p>
+            </div>
+            <div class="btn-group">
+              <button class="pill-btn active" id="stat-mode-cp">Coastal vs Pelagic</button>
+              <button class="pill-btn" id="stat-mode-pa">Presence vs Absence</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="med-stats-table">
+              <thead>
+                <tr>
+                  <th>Zmienna</th>
+                  <th id="th-grp-a">Coastal</th>
+                  <th id="th-grp-b">Pelagic</th>
+                  <th>t</th>
+                  <th>Cohen d</th>
+                  <th>p-value</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card card-span-2">
+          <div class="card-header">
+            <div>
+              <h3>Symulator Przydatności Siedliska (ML — Regresja Logistyczna L2)</h3>
+              <p class="card-sub" id="ml-model-meta">Model wytrenowany w build_db.py na rzeczywistych danych presence vs pseudo-absence</p>
+            </div>
+            <div class="prob-display">
+              <span class="prob-label">Szacowane P(Presence)</span>
+              <span class="prob-value" id="ml-prob-value">—%</span>
+            </div>
+          </div>
+
+          <div class="ml-note">
+            <strong>Uwaga naukowa:</strong> W oryginalnym zbiorze CMCC punkty pseudo-absence zostały wylosowane blisko punktów presence (ten sam dzień i sąsiednia okolica), dlatego liniowy model logistyczny osiąga umiarkowany sygnał (zobacz dokładne AUC poniżej). Z kolei rozróżnienie <em>coastal vs pelagic</em> wykazuje potężną separację fizyczną (głębokość dna: 50 m vs 1000 m, MLD: 21 m vs 77 m).
+          </div>
+
+          <div class="ml-layout">
+            <div class="ml-sliders" id="ml-sliders"></div>
+            <div class="ml-contrib">
+              <div class="ml-prob-bar-wrap">
+                <div class="ml-prob-bar" id="ml-prob-bar"></div>
+              </div>
+              <div class="mini-title" style="margin-top:14px;">Wkład poszczególnych cech (w · z-score)</div>
+              <div class="chart-box chart-sm"><canvas id="chart-ml-contrib"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: IOT TELEMETRY & GATEWAYS -->
+    <section id="tab-telemetry" class="tab-panel">
+      <div class="filter-bar">
+        <label class="ctrl">
+          <span>Wyspa / sieć LoRaWAN</span>
+          <select id="tel-loc">
+            <option value="all">Wszystkie wyspy</option>
+            <option value="aldabra">Aldabra</option>
+            <option value="europa">Europa</option>
+            <option value="mayotte">Mayotte</option>
+            <option value="reunion">Réunion</option>
+          </select>
+        </label>
+        <label class="ctrl ctrl-wide">
+          <span>Osobnik (tag)</span>
+          <select id="tel-turtle"></select>
+        </label>
+        <div class="ctrl-actions">
+          <button class="pill-btn" data-zoom-island="aldabra">Aldabra</button>
+          <button class="pill-btn" data-zoom-island="europa">Europa</button>
+          <button class="pill-btn" data-zoom-island="mayotte">Mayotte</button>
+          <button class="pill-btn" data-zoom-island="reunion">Réunion</button>
+          <button class="pill-btn" data-zoom-island="all">Całe SWIO</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-span-2">
+          <div class="card-header">
+            <div>
+              <h2>Rozmieszczenie Bramek LoRaWAN i Punktów Wypuszczenia Żółwi</h2>
+              <p class="card-sub">14 stacji odbiorczych (pomarańczowe diamenty) i 37 pozycji tagów (zielone / turkusowe punkty)</p>
+            </div>
+          </div>
+          <div id="tel-map" class="map-box map-lg"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Spadek napięcia baterii [V]</h3>
+              <p class="card-sub">Przerywana linia: próg odcięcia 3,60 V (wg pipeline Ifremer/CNRS)</p>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chart-tel-batt"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Jakość łącza RF: RSSI vs SNR</h3>
+              <p class="card-sub">Próbka do 800 pakietów LoRaWAN z bieżącego filtra</p>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chart-tel-rf"></canvas></div>
+        </div>
+
+        <div class="card card-span-2">
+          <div class="card-header">
+            <div>
+              <h3>Diagnostyka utraty pakietów i żywotności tagów</h3>
+              <p class="card-sub">Kliknij nagłówek kolumny, aby posortować</p>
+            </div>
+          </div>
+          <div class="table-wrap table-tall">
+            <table class="data-table sortable" id="tel-loss-table">
+              <thead>
+                <tr>
+                  <th data-col="name">Tag</th>
+                  <th data-col="location">Wyspa</th>
+                  <th data-col="species">Gatunek</th>
+                  <th data-col="msg_count">Pakiety</th>
+                  <th data-col="total_dives_reported">Nurkowania</th>
+                  <th data-col="msg_loss_pct">Strata pakietów</th>
+                  <th data-col="tx_period_days">Okres [dni]</th>
+                  <th data-col="last_batt_v">Ost. bat. [V]</th>
+                  <th data-col="avg_msg_period_hrs">Śr. odstęp [h]</th>
+                  <th data-col="failure_freq">Awarie</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: DATA EXPLORER & EXPORT -->
+    <section id="tab-explorer" class="tab-panel">
+      <div class="filter-bar">
+        <label class="ctrl">
+          <span>Zbiór danych</span>
+          <select id="exp-dataset">
+            <option value="swio_dives">SWIO Dives (98 642)</option>
+            <option value="swio_turtles">SWIO Turtles (37)</option>
+            <option value="med_observations">Mediterranean Observations (17 702)</option>
+          </select>
+        </label>
+        <label class="ctrl" id="exp-loc-wrap">
+          <span>Wyspa / Status</span>
+          <select id="exp-filter-a"></select>
+        </label>
+        <label class="ctrl ctrl-wide" id="exp-b-wrap">
+          <span id="exp-filter-b-label">Osobnik</span>
+          <select id="exp-filter-b"></select>
+        </label>
+        <div class="ctrl-actions">
+          <button class="btn-primary" id="exp-dl-csv">Pobierz CSV</button>
+          <button class="pill-btn" id="exp-dl-json">Pobierz JSON</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Podgląd Tabeli Danych</h2>
+            <p class="card-sub" id="exp-meta">Strona 1 — eksport CSV/JSON do 10 000 wierszy zgodnie z bieżącym filtrem</p>
+          </div>
+          <div class="btn-group">
+            <button class="pill-btn" id="exp-prev">← Poprzednia</button>
+            <button class="pill-btn" id="exp-next">Następna →</button>
+          </div>
+        </div>
+        <div class="table-wrap table-tall">
+          <table class="data-table" id="exp-table">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    </section>
+
+    <!-- AREA 2: PROJECT CETI -->
+    <section id="area-ceti" class="area-panel">
+      <div class="kpi-grid" id="ceti-kpis">
+        <div class="kpi-card"><div class="kpi-label">Kody kaszalotów</div><div class="kpi-value" id="ceti-kpi-codas">—</div><div class="kpi-meta" id="ceti-kpi-codas-meta">coda-vowel-phonology</div></div>
+        <div class="kpi-card"><div class="kpi-label">Pary koartykulacji</div><div class="kpi-value" id="ceti-kpi-coart">—</div><div class="kpi-meta" id="ceti-kpi-coart-meta">aa / ai / ia / ii</div></div>
+        <div class="kpi-card"><div class="kpi-label">Osobniki (Whales)</div><div class="kpi-value" id="ceti-kpi-whales">—</div><div class="kpi-meta" id="ceti-kpi-whales-meta">Nazwane + unknown</div></div>
+        <div class="kpi-card"><div class="kpi-label">Typy kod (Codatypes)</div><div class="kpi-value" id="ceti-kpi-types">—</div><div class="kpi-meta">Wzorce rytmiczne kliknięć</div></div>
+        <div class="kpi-card"><div class="kpi-label">Śr. niezgodność auto-V</div><div class="kpi-value" id="ceti-kpi-mismatch">—</div><div class="kpi-meta" id="ceti-kpi-dur-meta">Śr. czas trwania —</div></div>
+      </div>
+
+      <div class="filter-bar">
+        <label class="ctrl ctrl-wide">
+          <span>Osobnik (Whale)</span>
+          <select id="ceti-whale">
+            <option value="all">Wszystkie osobniki</option>
+          </select>
+        </label>
+        <label class="ctrl">
+          <span>Typ kody (Codatype)</span>
+          <select id="ceti-codatype">
+            <option value="all">Wszystkie typy</option>
+          </select>
+        </label>
+        <label class="ctrl">
+          <span>Samogłoska ręczna (handv)</span>
+          <select id="ceti-handv">
+            <option value="all">Wszystkie</option>
+            <option value="a">a-vowel</option>
+            <option value="i">i-vowel</option>
+            <option value="unknown">unknown</option>
+          </select>
+        </label>
+        <label class="ctrl">
+          <span>Auto-samogłoska (autov)</span>
+          <select id="ceti-autov">
+            <option value="all">Wszystkie</option>
+            <option value="a">a</option>
+            <option value="i">i</option>
+            <option value="?">? (niejednoznaczne)</option>
+          </select>
+        </label>
+        <label class="ctrl">
+          <span>Koartykulacja</span>
+          <select id="ceti-coart">
+            <option value="all">Wszystkie (aa/ai/ia/ii)</option>
+            <option value="aa">aa</option>
+            <option value="ai">ai</option>
+            <option value="ia">ia</option>
+            <option value="ii">ii</option>
+          </select>
+        </label>
+        <label class="ctrl">
+          <span>Sortowanie tabeli</span>
+          <select id="ceti-sort">
+            <option value="codanum_asc">Nr kody (rosnąco)</option>
+            <option value="duration_desc">Czas trwania (malejąco)</option>
+            <option value="mismatch_desc">Niezgodność % (malejąco)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid-overview">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Kody wg osobnika i samogłoski</h3>
+              <p class="card-sub">Rozkład kategorii samogłoskowych (a / i / unknown) dla osobników</p>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chart-ceti-whales"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Koartykulacja i szczyty spektralne F1/F2</h3>
+              <p class="card-sub">Rozrzut częstotliwości F1 vs F2 [Hz] w przejściach aa / ai / ia / ii</p>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chart-ceti-coart"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Najczęstsze typy kod (Top Codatypes)</h3>
+              <p class="card-sub">Dominujące struktury czasowe kliknięć (np. 1+1+3, 2+3)</p>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chart-ceti-codatypes"></canvas></div>
+        </div>
+      </div>
+
+      <div class="subrepo-grid" id="ceti-subrepos" style="margin-top:16px;"></div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-header">
+          <div>
+            <h2>Eksplorator Kod i Fonologii (codamd + codasp)</h2>
+            <p class="card-sub" id="ceti-page-meta">Ładowanie kod…</p>
+          </div>
+          <div class="btn-group">
+            <button class="pill-btn" id="ceti-prev">← Poprzednia</button>
+            <button class="pill-btn" id="ceti-next">Następna →</button>
+          </div>
+        </div>
+        <div class="table-wrap table-tall">
+          <table class="data-table" id="ceti-codas-table">
+            <thead>
+              <tr>
+                <th>Codanum</th>
+                <th>Osobnik</th>
+                <th>Focal</th>
+                <th>Codatype</th>
+                <th>Czas [s]</th>
+                <th>handv</th>
+                <th>autov</th>
+                <th>Wzorzec auto-V</th>
+                <th>Niezgodność</th>
+                <th>meandist pk1</th>
+                <th>meandist pk2</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- AREA 3: BIOACOUSTICS PAM -->
+    <section id="area-bioacoustics" class="area-panel">
+      <div class="kpi-grid" id="bio-kpis">
+        <div class="kpi-card"><div class="kpi-label">Nagrania WAV</div><div class="kpi-value" id="bio-kpi-wav">—</div><div class="kpi-meta">PAMGuard &amp; Triton</div></div>
+        <div class="kpi-card"><div class="kpi-label">Pliki binarne PGDF</div><div class="kpi-value" id="bio-kpi-pgdf">—</div><div class="kpi-meta">Parser binarny Python</div></div>
+        <div class="kpi-card"><div class="kpi-label">Zbiory detekcji ML</div><div class="kpi-value" id="bio-kpi-det">—</div><div class="kpi-meta">YOLO / Ketos / Koogu / DelphinID</div></div>
+        <div class="kpi-card"><div class="kpi-label">Obiekty PGDF łącznie</div><div class="kpi-value" id="bio-kpi-pgdf-obj">—</div><div class="kpi-meta">Kliknięcia, gwizdy, klasyfikator</div></div>
+        <div class="kpi-card"><div class="kpi-label">Stacje CalCOFI</div><div class="kpi-value" id="bio-kpi-calcofi">—</div><div class="kpi-meta">Pacyfik (Kalifornia)</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Eksplorator Audio WAV, Obwiedni i Spektrogramu STFT</h2>
+            <p class="card-sub" id="bio-wav-meta">Wybierz nagranie z katalogu lokalnego (streaming HTTP Range + oknowa analiza FFT)</p>
+          </div>
+          <audio id="bio-audio-player" controls preload="metadata" class="bio-audio"></audio>
+        </div>
+
+        <div class="filter-bar" style="margin-bottom:14px;">
+          <label class="ctrl ctrl-wide" style="flex:1;min-width:260px;">
+            <span>Nagranie WAV</span>
+            <select id="bio-wav-select"></select>
+          </label>
+          <label class="ctrl">
+            <span>Przesunięcie startu [s]</span>
+            <input type="number" id="bio-wav-offset" class="num-input" min="0" step="0.5" value="0" />
+          </label>
+          <label class="ctrl">
+            <span>Okno analizy [s]</span>
+            <select id="bio-wav-window">
+              <option value="2">2 s</option>
+              <option value="5">5 s</option>
+              <option value="12" selected>12 s</option>
+              <option value="20">20 s</option>
+              <option value="30">30 s</option>
+            </select>
+          </label>
+          <div class="ctrl-actions">
+            <button class="btn-primary" id="bio-wav-analyze-btn">Analizuj okno STFT</button>
+          </div>
+        </div>
+
+        <div class="bio-canvas-stack">
+          <div>
+            <div class="mini-title">Obwiednia sygnału (min / max / RMS)</div>
+            <canvas id="bio-waveform-canvas" class="bio-canvas bio-wave"></canvas>
+          </div>
+          <div>
+            <div class="mini-title">Spektrogram STFT (okno Hanna, NFFT=256, dB)</div>
+            <canvas id="bio-spec-canvas" class="bio-canvas bio-spec"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Detekcje klasyfikatorów ML (PAM)</h3>
+              <p class="card-sub" id="bio-det-meta">Znormalizowane wyniki detektorów bioakustycznych</p>
+            </div>
+          </div>
+          <div class="filter-bar" style="margin-bottom:12px;">
+            <label class="ctrl ctrl-wide">
+              <span>Zbiór detekcji</span>
+              <select id="bio-det-select"></select>
+            </label>
+            <label class="ctrl" style="min-width:190px;">
+              <span>Min. pewność (score): <strong id="bio-det-min-val">0.00</strong></span>
+              <input type="range" id="bio-det-min-score" min="0" max="1" step="0.05" value="0" />
+            </label>
+          </div>
+          <div class="chart-box"><canvas id="chart-bio-detections"></canvas></div>
+          <div class="table-wrap" style="margin-top:12px;max-height:260px;">
+            <table class="data-table" id="bio-det-table">
+              <thead>
+                <tr>
+                  <th>Czas [s]</th>
+                  <th>Etykieta (label)</th>
+                  <th>Score</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Mapa stacji akustycznych CalCOFI (113 stacji)</h3>
+              <p class="card-sub">Offline mapa sieci hydrofonów u wybrzeży Kalifornii (kolor wg głębokości)</p>
+            </div>
+          </div>
+          <div id="bio-calcofi-map" class="map-box map-lg"></div>
+          <div class="map-legend" id="bio-calcofi-legend"></div>
+        </div>
+
+        <div class="card card-span-2">
+          <div class="card-header">
+            <div>
+              <h3>Inspektor plików binarnych PAMGuard (.pgdf)</h3>
+              <p class="card-sub">Kliknij wiersz tabeli, aby odczytać nagłówek, stopkę i próbki znaczników czasu chunków bezpośrednio z pliku</p>
+            </div>
+          </div>
+          <div class="pgdf-split">
+            <div class="table-wrap table-tall">
+              <table class="data-table" id="bio-pgdf-table">
+                <thead>
+                  <tr>
+                    <th>Plik</th>
+                    <th>Moduł</th>
+                    <th>Strumień</th>
+                    <th>Obiekty</th>
+                    <th>Rozmiar</th>
+                    <th>Data danych</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="pgdf-inspector" id="bio-pgdf-samples">
+              <div class="mini-title">Próbki chunków PGDF</div>
+              <p class="card-sub">Wybierz plik `.pgdf` z listy po lewej stronie.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AREA 4: MARINE ROBOTICS -->
+    <section id="area-robotics" class="area-panel">
+      <div class="kpi-grid" id="rob-kpis">
+        <div class="kpi-card"><div class="kpi-label">Pojazdy autonomiczne/ROV</div><div class="kpi-value" id="rob-kpi-robots">—</div><div class="kpi-meta">MBARI RICKETTS, LRAUV, MOLA</div></div>
+        <div class="kpi-card"><div class="kpi-label">Światy Stonefish</div><div class="kpi-value" id="rob-kpi-worlds">—</div><div class="kpi-meta">Scenariusze oceaniczne</div></div>
+        <div class="kpi-card"><div class="kpi-label">Obiekty sceny</div><div class="kpi-value" id="rob-kpi-objects">—</div><div class="kpi-meta">Kominy, rafa, dok, boje</div></div>
+        <div class="kpi-card"><div class="kpi-label">Siatki 3D (.obj/.stl)</div><div class="kpi-value" id="rob-kpi-meshes">—</div><div class="kpi-meta" id="rob-kpi-meshes-meta">+ pliki DAE</div></div>
+        <div class="kpi-card"><div class="kpi-label">Klasy semantyczne</div><div class="kpi-value" id="rob-kpi-classes">—</div><div class="kpi-meta">Segmentacja podwodna</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Interaktywna przeglądarka siatek 3D (.obj / .stl) — Pure Canvas</h2>
+            <p class="card-sub" id="rob-mesh-meta">Przeciągnij myszką, aby obracać model 3D · kółko myszy przybliża/oddala</p>
+          </div>
+          <div class="btn-group">
+            <button class="pill-btn" id="rob-zoom-in">+ Zoom</button>
+            <button class="pill-btn" id="rob-zoom-out">− Zoom</button>
+            <button class="pill-btn" id="rob-wireframe-btn">Siatka (wireframe)</button>
+            <button class="pill-btn" id="rob-reset-view">Resetuj widok</button>
+          </div>
+        </div>
+
+        <div class="filter-bar" style="margin-bottom:14px;">
+          <label class="ctrl ctrl-wide" style="flex:1;min-width:280px;">
+            <span>Wybierz siatkę 3D</span>
+            <select id="rob-mesh-select"></select>
+          </label>
+          <div class="mini-kpi-strip" style="margin:0;flex:1;" id="rob-mesh-stats">
+            <div><span>Format:</span> <strong id="rob-st-fmt">—</strong></div>
+            <div><span>Wierzchołki:</span> <strong id="rob-st-verts">—</strong></div>
+            <div><span>Ściany (trójkąty):</span> <strong id="rob-st-faces">—</strong></div>
+            <div><span>BBox [m]:</span> <strong id="rob-st-bbox">—</strong></div>
+          </div>
+        </div>
+
+        <canvas id="rob-mesh-canvas" class="rob-mesh-canvas"></canvas>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Pojazdy podwodne MBARI (Stonefish)</h3>
+              <p class="card-sub">Konfiguracje kadłuba, pędników i czujników z plików .scn</p>
+            </div>
+          </div>
+          <div id="rob-robots" class="rob-cards-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Światy symulacyjne Stonefish (7 środowisk)</h3>
+              <p class="card-sub">Parametry NED, gęstość wody, typ Jerlova, prądy i obiekty sceny</p>
+            </div>
+          </div>
+          <div id="rob-worlds" class="rob-cards-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Klasy semantyczne (semantic_classes.scn)</h3>
+              <p class="card-sub">Paleta RGB etykiet do treningu wizji podwodnej</p>
+            </div>
+          </div>
+          <div id="rob-semantic-classes" class="sem-chips-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Materiały fizyczne (materials.scn)</h3>
+              <p class="card-sub">Gęstość [kg/m³] oraz współczynnik restytucji</p>
+            </div>
+          </div>
+          <div class="table-wrap" style="max-height:300px;">
+            <table class="data-table" id="rob-materials-table">
+              <thead>
+                <tr>
+                  <th>Materiał</th>
+                  <th>Gęstość [kg/m³]</th>
+                  <th>Restytucja</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card card-span-2">
+          <div class="card-header">
+            <div>
+              <h3>Katalog zasobów Awesome Marine Robots</h3>
+              <p class="card-sub" id="rob-awesome-meta">Wyselekcjonowane symulatory, zbiory danych i projekty open-source</p>
+            </div>
+          </div>
+          <div id="rob-awesome-catalog" class="awesome-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Project Ocean · Zintegrowane Obserwatorium — Żółwie morskie (Ifremer/CNRS, CMCC) · Project CETI · Bioakustyka PAM (PAMGuard, Triton, Ketos, Koogu) · Robotyka morska (Stonefish, MBARI, Awesome Marine Robots) · Tryb statyczny GitHub Pages (snapshot danych z pełnej bazy SQLite i repozytoriów badawczych)
+  </footer>
+
+  <script src="./vendor/chart.umd.min.js"></script>
+  <script src="./vendor/leaflet.js"></script>
+  <script src="./static-adapter.js"></script>
+  <script src="./app.js"></script>
+  <script src="./modules/ceti.js"></script>
+  <script src="./modules/bioacoustics.js"></script>
+  <script src="./modules/robotics.js"></script>
+</body>
+</html>
