@@ -1,0 +1,38 @@
+name: CodaLab
+on:
+  push:
+    paths:
+      - 'sperm-whale-coda-pipeline/**'
+      - '.github/workflows/codalab.yml'
+  pull_request:
+    paths:
+      - 'sperm-whale-coda-pipeline/**'
+      - '.github/workflows/codalab.yml'
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: sperm-whale-coda-pipeline
+jobs:
+  rhythm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check web/static/learn.js && node --check web/static/app.js
+      - run: node --test tests/rhythm.test.mjs
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install . pytest ruff
+      - run: ruff check src scripts tests web
+      - run: python -m pytest -q

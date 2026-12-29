@@ -1,0 +1,185 @@
+{
+  "config": {
+    "low_hz": 2000,
+    "high_hz": 15000,
+    "order": 4,
+    "smooth_ms": 1.5,
+    "refractory_ms": 40,
+    "threshold_db": 14,
+    "peak_range_db": 13,
+    "mad_scale": 5,
+    "min_entropy": 0.36,
+    "min_contrast_db": 6,
+    "split_bursts": true,
+    "gap_s": 0.6,
+    "min_clicks": 3,
+    "max_clicks": 14,
+    "max_duration_s": 2.5,
+    "min_cluster_size": 5,
+    "k": 2,
+    "seed": 42
+  },
+  "files": 100,
+  "counts": {
+    "clicks": 690,
+    "segments": 101,
+    "codas": 87,
+    "clusters": 87
+  },
+  "clustering": {
+    "3": {
+      "kmeans": {
+        "n": 1,
+        "groups": 0,
+        "assigned": 0,
+        "silhouette": null
+      },
+      "hdbscan": {
+        "n": 1,
+        "groups": 0,
+        "assigned": 0,
+        "silhouette": null
+      }
+    },
+    "4": {
+      "kmeans": {
+        "n": 5,
+        "groups": 2,
+        "assigned": 5,
+        "silhouette": 0.37256786260999686
+      },
+      "hdbscan": {
+        "n": 5,
+        "groups": 0,
+        "assigned": 0,
+        "silhouette": null
+      }
+    },
+    "5": {
+      "kmeans": {
+        "n": 12,
+        "groups": 2,
+        "assigned": 12,
+        "silhouette": 0.7856367030183433
+      },
+      "hdbscan": {
+        "n": 12,
+        "groups": 0,
+        "assigned": 0,
+        "silhouette": null
+      }
+    },
+    "6": {
+      "kmeans": {
+        "n": 8,
+        "groups": 2,
+        "assigned": 8,
+        "silhouette": 0.4629258655562063
+      },
+      "hdbscan": {
+        "n": 8,
+        "groups": 0,
+        "assigned": 0,
+        "silhouette": null
+      }
+    },
+    "7": {
+      "kmeans": {
+        "n": 15,
+        "groups": 2,
+        "assigned": 15,
+        "silhouette": 0.22440101920322014
+      },
+      "hdbscan": {
+        "n": 15,
+        "groups": 0,
+        "assigned": 0,
+        "silhouette": null
+      }
+    },
+    "8": {
+      "kmeans": {
+        "n": 17,
+        "groups": 2,
+        "assigned": 17,
+        "silhouette": 0.2540190212337025
+      },
+      "hdbscan": {
+        "n": 17,
+        "groups": 0,
+        "assigned": 0,
+        "silhouette": null
+      }
+    },
+    "9": {
+      "kmeans": {
+        "n": 17,
+        "groups": 2,
+        "assigned": 17,
+        "silhouette": 0.3338218923235167
+      },
+      "hdbscan": {
+        "n": 17,
+        "groups": 0,
+        "assigned": 0,
+        "silhouette": null
+      }
+    },
+    "10": {
+      "kmeans": {
+        "n": 4,
+        "groups": 0,
+        "assigned": 0,
+        "silhouette": null
+      },
+      "hdbscan": {
+        "n": 4,
+        "groups": 0,
+        "assigned": 0,
+        "silhouette": null
+      }
+    },
+    "11": {
+      "kmeans": {
+        "n": 3,
+        "groups": 0,
+        "assigned": 0,
+        "silhouette": null
+      },
+      "hdbscan": {
+        "n": 3,
+        "groups": 0,
+        "assigned": 0,
+        "silhouette": null
+      }
+    },
+    "12": {
+      "kmeans": {
+        "n": 4,
+        "groups": 0,
+        "assigned": 0,
+        "silhouette": null
+      },
+      "hdbscan": {
+        "n": 4,
+        "groups": 0,
+        "assigned": 0,
+        "silhouette": null
+      }
+    },
+    "14": {
+      "kmeans": {
+        "n": 1,
+        "groups": 0,
+        "assigned": 0,
+        "silhouette": null
+      },
+      "hdbscan": {
+        "n": 1,
+        "groups": 0,
+        "assigned": 0,
+        "silhouette": null
+      }
+    }
+  }
+}

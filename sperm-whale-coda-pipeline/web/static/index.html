@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CodaLab · Analiza nagrań kaszalotów</title>
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/" aria-label="Wróć do Odkrywaj"
+        ><img src="/logo.svg" width="40" height="38" alt="" />← Odkrywaj</a
+      >
+      <nav aria-label="Główne">
+        <a href="#analiza" data-view="analiza"
+          ><i data-i="wave"></i>Analiza nagrań</a
+        >
+        <a href="#rytmy" data-view="rytmy"><i data-i="scatter"></i>Rytmy</a>
+        <a href="#walidacja" data-view="walidacja"
+          ><i data-i="chart"></i>Badania</a
+        >
+      </nav>
+      <div class="top-actions">
+        <button
+          class="bare"
+          id="help"
+          title="Jak czytać wyniki?"
+          aria-label="Jak czytać wyniki?"
+        >
+          <i data-i="help"></i>
+        </button>
+        <button class="primary" id="upload">
+          <i data-i="upload"></i>Wczytaj WAV
+        </button>
+        <input type="file" id="file" accept=".wav,audio/wav" hidden />
+      </div>
+    </header>
+    <div id="workspace">
+      <aside>
+        <div class="side-head">
+          <div class="line">
+            <h2>Biblioteka</h2>
+            <b class="count" id="total">–</b
+            ><button
+              class="bare mobile"
+              id="close-drawer"
+              aria-label="Zamknij bibliotekę"
+            >
+              <i data-i="close"></i>
+            </button>
+          </div>
+          <label class="search"
+            ><i data-i="search"></i
+            ><input
+              id="query"
+              type="search"
+              placeholder="Szukaj nagrania…"
+              aria-label="Szukaj nagrania"
+          /></label>
+          <div class="line filters">
+            <label class="select"
+              ><select id="collection" aria-label="Źródło nagrań">
+                <option value="">Wszystkie źródła</option>
+                <option value="watkins">Watkins</option>
+                <option value="dswp">DSWP</option>
+                <option value="local">Własne</option></select
+              ><i data-i="down"></i
+            ></label>
+            <button
+              class="outline"
+              id="filter"
+              title="Filtry i sortowanie"
+              aria-label="Filtry i sortowanie"
+              aria-expanded="false"
+            >
+              <i data-i="sliders"></i>
+            </button>
+          </div>
+          <div id="options" hidden>
+            <label><input id="only" type="checkbox" /> Tylko z kodami</label>
+            <label
+              ><input id="classified" type="checkbox" /> Z rozpoznanym
+              typem</label
+            >
+            <label class="select"
+              ><select id="sort" aria-label="Sortowanie">
+                <option value="">Domyślna kolejność</option>
+                <option value="name">Nazwa A–Z</option>
+                <option value="length">Najdłuższe</option>
+                <option value="count">Najwięcej kod</option></select
+              ><i data-i="down"></i
+            ></label>
+          </div>
+        </div>
+        <div id="list"></div>
+      </aside>
+      <div id="veil"></div>
+      <main>
+        <section id="analiza">
+          <button class="outline mobile" id="drawer">
+            <i data-i="library"></i> Biblioteka nagrań
+          </button>
+          <div id="intro">
+            <div class="info">
+              <h1 id="filename">Wczytywanie…</h1>
+              <div id="metadata"></div>
+            </div>
+            <div class="totals">
+              <div><strong id="nclick">–</strong><span>Kliknięcia</span></div>
+              <div><strong id="ncoda">–</strong><span>Kody</span></div>
+            </div>
+            <button class="outline" id="export">
+              <i data-i="download"></i>Eksportuj CSV
+            </button>
+          </div>
+          <div id="windowNote" hidden></div>
+          <article class="card signal">
+            <div class="cardhead">
+              <div class="line">
+                <h2>Spektrogram</h2>
+                <button class="hint" id="specHelp" aria-label="O spektrogramie">
+                  <i data-i="info"></i>
+                </button>
+              </div>
+              <div class="line tools">
+                <div class="switch" id="mode">
+                  <button data-mode="raw">Oryginał</button
+                  ><button data-mode="filtered" class="selected">
+                    Po filtracji
+                  </button>
+                </div>
+                <div class="icons">
+                  <button
+                    class="bare"
+                    id="zoomOut"
+                    aria-label="Oddal"
+                    title="Oddal"
+                  >
+                    <i data-i="minus"></i>
+                  </button>
+                  <button
+                    class="bare"
+                    id="zoomIn"
+                    aria-label="Przybliż"
+                    title="Przybliż"
+                  >
+                    <i data-i="plus"></i>
+                  </button>
+                  <button
+                    class="bare"
+                    id="expand"
+                    aria-label="Powiększ widok"
+                    title="Powiększ widok"
+                  >
+                    <i data-i="expand"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="chart" id="chart">
+              <canvas
+                tabindex="0"
+                role="slider"
+                aria-valuemin="0"
+                aria-label="Pozycja na spektrogramie w sekundach"
+                id="heat"
+              ></canvas>
+              <span class="tip" id="tip" hidden></span>
+            </div>
+            <div class="legend">
+              <button id="toggleClicks" aria-pressed="true">
+                <span class="triangle"></span>Kliknięcia
+              </button>
+              <button id="toggleCodas" aria-pressed="true">
+                <span class="region"></span>Kody
+              </button>
+              <div class="scale">
+                <span id="lo"></span><span class="ramp"></span
+                ><span id="hi"></span>
+              </div>
+            </div>
+            <div class="player">
+              <button
+                class="bare"
+                id="rewind"
+                aria-label="Wróć na początek"
+                title="Wróć na początek"
+              >
+                <i data-i="back"></i>
+              </button>
+              <button id="play" class="play" aria-label="Odtwórz">
+                <i data-i="play"></i>
+              </button>
+              <div class="time">
+                <b id="elapsed">0:00,00</b><span>/</span
+                ><span id="length">–</span>
+              </div>
+              <canvas
+                id="wave"
+                role="slider"
+                tabindex="0"
+                aria-label="Pozycja odtwarzania w sekundach"
+                aria-valuemin="0"
+              ></canvas>
+              <label class="select rate"
+                ><select id="speed" aria-label="Prędkość odtwarzania">
+                  <option value="0.25">0,25×</option>
+                  <option value="0.5">0,5×</option>
+                  <option value="0.75">0,75×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.5">1,5×</option>
+                  <option value="2">2×</option></select
+                ><i data-i="down"></i
+              ></label>
+              <button
+                id="volume"
+                class="bare"
+                aria-label="Wycisz"
+                title="Wycisz"
+              >
+                <i data-i="volume"></i>
+              </button>
+            </div>
+          </article>
+          <article class="card results">
+            <div class="cardhead">
+              <div class="line">
+                <h2 id="tableTitle">Wykryte kody</h2>
+                <b class="count" id="tableCount">–</b>
+              </div>
+              <div class="switch" id="tableMode">
+                <button class="selected" data-table="codas">Kody</button
+                ><button data-table="clicks">Kliknięcia</button>
+              </div>
+            </div>
+            <div id="dataTable"></div>
+          </article>
+          <p class="footnote">
+            <i data-i="info"></i>Wyniki są propozycjami detektora. Typ rytmu
+            szacujemy tylko dla serii pięciu kliknięć.
+          </p>
+        </section>
+        <section id="rytmy" hidden></section>
+        <section id="walidacja" hidden></section>
+      </main>
+    </div>
+    <dialog id="modal">
+      <div class="line">
+        <h2 id="modalTitle"></h2>
+        <button class="bare" id="dismiss" aria-label="Zamknij">
+          <i data-i="close"></i>
+        </button>
+      </div>
+      <div id="modalBody"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

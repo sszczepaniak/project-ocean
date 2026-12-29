@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CodaLab · Jak rozmawiają kaszaloty?</title>
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/learn.css" />
+    <script type="module" src="/learn.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#odkrywaj"
+          ><img src="/logo.svg" alt="" width="42" height="40" />CodaLab</a
+        >
+        <nav aria-label="Poznaj kaszaloty">
+          <a href="#odkrywaj">Odkrywaj</a>
+          <a href="#posluchaj">Nagrania</a>
+          <a href="#atlas">Atlas rytmów</a>
+          <a href="#nauka">Nauka</a>
+          <a href="#rozmowy">Rozmowy</a>
+        </nav>
+        <a class="lab" href="/lab"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M8 3h8m-6 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8"
+            /></svg
+          >Laboratorium</a
+        >
+      </div>
+    </header>
+    <main id="stage" tabindex="-1">
+      <div class="wrap">Wczytuję nagrania…</div>
+    </main>
+    <footer class="wrap">
+      <details>
+        <summary>O projekcie i źródłach</summary>
+        <p>
+          W CodaLab uczysz się rozpoznawać rytm. Detektor wychwytuje impulsy, w
+          tym czasem echo lub szum. Nie ustala, kto klika ani co oznacza dana
+          seria. Ilustracja kaszalota powstała z pomocą AI.
+        </p>
+        <p>
+          Nagrania z Dominiki pochodzą z
+          <a href="https://huggingface.co/datasets/orrp/DSWP"
+            >Dominica Sperm Whale Project</a
+          >, Paradise i in.,
+          <a href="https://arxiv.org/abs/2512.02206">WhAM</a> (2025),
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+          Wykorzystujemy też
+          <a href="https://doi.org/10.1121/2.0000358"
+            >Watkins Marine Mammal Sound Database</a
+          >, Sayigh i in. (2016), przez
+          <a
+            href="https://huggingface.co/datasets/ivangtorre/watkins-marine-mammal-full-cuts"
+            >archiwum Ivána G. Torre</a
+          >. Podczas odsłuchu zmieniamy głośność, opcjonalnie filtrujemy dźwięk
+          i zwalniamy odtwarzanie.
+        </p>
+        <p>
+          Wzorce w atlasie powstały na podstawie
+          <a href="https://github.com/pratyushasharma/sw-combinatoriality"
+            >danych o odstępach między kliknięciami</a
+          >
+          z pracy
+          <a href="https://www.nature.com/articles/s41467-024-47221-8"
+            >Sharmy i in. (2024)</a
+          >.
+        </p>
+      </details>
+      <a href="/lab#walidacja">Jak sprawdzamy detektor?</a>
+    </footer>
+    <div role="alert" id="notice" hidden></div>
+  </body>
+</html>

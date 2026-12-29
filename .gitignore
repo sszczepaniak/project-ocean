@@ -1,5 +1,4 @@
 repos/
-sperm-whale-coda-pipeline/
 app/data/*.db
 __pycache__/
 *.py[cod]

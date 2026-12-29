@@ -5,11 +5,33 @@
 
 Workspace projektu naukowo-wizualizacyjnego **Project Ocean**. Interaktywna wersja statyczna dla GitHub Pages znajduje się w katalogu `docs/` (snapshot danych wygenerowany z pełnej bazy SQLite i repozytoriów źródłowych przez `scripts/build_pages.py`). Pełne 13 repozytoriów źródłowych (~2,4 GB, wykluczone w `.gitignore`) można pobrać lokalnie skryptem `./scripts/setup_repos.sh`.
 
+## CodaLab · Jak rozmawiają kaszaloty?
+
+[**CodaLab**](sperm-whale-coda-pipeline/) pozwala posłuchać kaszalotów i zobaczyć, jak przerwy między kliknięciami tworzą rytm. Porównaj nagrania 8.wav i 87.wav z Dominiki. W obu detektor znalazł pięć kliknięć. W pierwszym ostatnie trzy padają szybciej, w drugim odstępy są niemal równe.
+
+[Wyniki analizy 105 nagrań](sperm-whale-coda-pipeline/#results-on-real-audio) · [Spektrogram z detekcjami](sperm-whale-coda-pipeline/docs/figures/spectrogram_comparison.png) · [Źródła nagrań](sperm-whale-coda-pipeline/data/README.md)
+
+### Uruchomienie CodaLab na macOS i Linuksie
+
+Zacznij w głównym katalogu repozytorium. Potrzebujesz Pythona 3.11 lub nowszego i programu `curl`. Skrypt pobierze osobno nagrania oraz dane referencyjne (około 27 MB). Nie musisz pobierać katalogu `repos/`.
+
+```bash
+cd sperm-whale-coda-pipeline
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+python scripts/download_data.py
+python web/server.py
+```
+
+Otwórz [CodaLab na swoim komputerze](http://127.0.0.1:8787/). Aplikacja korzysta z lokalnego serwera Pythona. Demo Obserwatorium na GitHub Pages działa niezależnie.
+
 ## Struktura katalogów
 
 ```text
 project-ocean/
 ├── README.md
+├── sperm-whale-coda-pipeline/  # CodaLab, detektor kliknięć, klasyfikacja rytmów i testy
 ├── app/
 │   ├── build_db.py
 │   ├── server.py
